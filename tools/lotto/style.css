@@ -33,7 +33,6 @@
 
 .animate-shine {
   animation: shine 2s infinite;
-  /* Slowed down slightly for smoother effect */
 }
 
 /* 2. Fade In Up (General UI) */
@@ -50,7 +49,7 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out forwards;
+  animation: fadeInUp 0.4s ease-out forwards;
 }
 
 /* 3. Stage Shake (Thinking Phase) */
@@ -101,18 +100,18 @@
 }
 
 .animate-shake {
-  animation: shakeStage 0.5s infinite;
+  animation: shakeStage 0.45s infinite;
 }
 
 /* 4. Ball Pop (Appearance) */
 @keyframes popIn {
   0% {
-    transform: scale(0) translateY(50px) rotate(-180deg);
+    transform: scale(0) translateY(40px) rotate(-180deg);
     opacity: 0;
   }
 
   60% {
-    transform: scale(1.1) translateY(-10px) rotate(10deg);
+    transform: scale(1.1) translateY(-8px) rotate(8deg);
     opacity: 1;
   }
 
@@ -131,7 +130,6 @@
   border-radius: 50%;
   font-family: 'Pretendard', sans-serif;
   font-weight: 800;
-  /* Deep 3D Shadow */
   box-shadow:
     inset -5px -5px 12px rgba(0, 0, 0, 0.6),
     inset 5px 5px 12px rgba(255, 255, 255, 0.4),
@@ -139,11 +137,26 @@
   text-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
   transition: transform 0.2s;
   opacity: 0;
-  /* Hidden by default until animation runs */
+}
+
+.lotto-ball-static {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 800;
+  box-shadow:
+    inset -3px -3px 7px rgba(0, 0, 0, 0.55),
+    inset 3px 3px 7px rgba(255, 255, 255, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 /* Specular Reflection */
-.lotto-ball::after {
+.lotto-ball::after,
+.lotto-ball-static::after {
   content: '';
   position: absolute;
   top: 10%;
@@ -153,6 +166,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%);
   border-radius: 50%;
   filter: blur(1px);
+  pointer-events: none;
 }
 
 /* Colors with rich gradients */
@@ -188,11 +202,57 @@
 
 /* Selector Grid Buttons */
 .num-btn {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
 }
 
 .num-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.92);
+}
+
+/* Real Lotto Paper Slip Styling */
+.lotto-slip-card {
+  background: #fffdf9;
+  border: 2px solid #e11d48;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  color: #1e293b;
+}
+
+.lotto-slip-header {
+  background: linear-gradient(90deg, #e11d48, #be123c);
+  color: white;
+}
+
+.slip-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #be123c;
+  border: 1px solid rgba(225, 29, 72, 0.28);
+  border-radius: 3px;
+  height: 22px;
+  user-select: none;
+}
+
+.slip-cell.marked::before {
+  content: '';
+  position: absolute;
+  width: 68%;
+  height: 82%;
+  background: #111827;
+  border-radius: 2px;
+  opacity: 0.92;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.slip-cell.marked span {
+  position: relative;
+  z-index: 2;
+  color: #ffffff;
+  font-weight: 900;
 }
 
 /* Ad Container Enforcement */

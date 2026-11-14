@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Golden Lotto Premium - 로또 번호 생성기</title>
-  <meta name="description" content="프리미엄 로또 번호 생성기. 3D 시뮬레이션, 제외수/고정수 필터, 패턴 분석을 통한 최고의 번호 조합." />
+  <title>Golden Lotto Premium - AI 통계 로또 번호 생성기</title>
+  <meta name="description" content="역대 당첨번호 자동 연동, 몬테카를로 시뮬레이션, AC값/총합/홀짝 황금 밸런스 필터, 실제 로또 마킹 용지 뷰를 제공하는 프리미엄 로또 번호 분석 생성기." />
 
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055"
@@ -24,7 +24,7 @@
               500: '#f59e0b',
               600: '#d97706',
             },
-            darkbg: '#0b1121', /* Deeper dark for premium feel */
+            darkbg: '#0b1121',
             panel: '#151e32',
             surface: '#1e293b'
           },
@@ -56,7 +56,7 @@
   <!-- Header -->
   <header class="sticky top-0 z-50 w-full bg-darkbg/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
     <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between">
-      <!-- Left: More Tools (Updated with Sheen & Pulse) -->
+      <!-- Left: More Tools -->
       <a href="/"
         class="relative group overflow-hidden rounded-full bg-surface border border-slate-700 px-5 py-2 flex items-center gap-2 hover:border-gold-500/50 transition-colors shadow-lg animate-[pulse_3s_infinite]">
         <span
@@ -66,27 +66,36 @@
         <span class="text-sm font-bold text-slate-200 group-hover:text-white transition-colors">다른 도구 더 보기</span>
       </a>
 
-      <!-- Center/Right: Brand -->
-      <div class="flex items-center gap-2">
-        <div class="relative">
-          <span class="material-symbols-outlined text-gold-500 text-[28px] drop-shadow-md">casino</span>
-          <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-500"></span>
-          </span>
+      <!-- Center/Right: Brand & Sync Badge -->
+      <div class="flex items-center gap-3">
+        <div id="sync-status-badge"
+          class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="sync-status-text">역대 당첨데이터 동기화 중...</span>
         </div>
-        <h1 class="text-xl font-bold tracking-tight text-white hidden sm:block">Golden <span
-            class="text-gold-500">Lotto</span></h1>
+
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <span class="material-symbols-outlined text-gold-500 text-[28px] drop-shadow-md">casino</span>
+            <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-500"></span>
+            </span>
+          </div>
+          <h1 class="text-xl font-bold tracking-tight text-white hidden sm:block">Golden <span
+              class="text-gold-500">Lotto</span> <span
+              class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30 align-middle">PRO</span>
+          </h1>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Main Layout -->
-  <div class="flex-1 w-full max-w-[1600px] mx-auto flex flex-col xl:flex-row relative pt-6">
+  <div class="flex-1 w-full max-w-[1600px] mx-auto flex flex-col xl:flex-row relative pt-5">
 
     <!-- Left Ad (PC) -->
     <aside class="hidden xl:flex w-[180px] flex-col items-center sticky top-24 h-[fit-content] shrink-0 z-10 mr-6">
-      <!-- Fixed dimensions 160x600, transparent -->
       <div class="ad-container w-[160px] h-[600px] flex items-center justify-center overflow-hidden">
         <!-- Google AdSense -->
         <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-6187864051704055"
@@ -95,23 +104,133 @@
     </aside>
 
     <!-- Center Content -->
-    <main class="flex-1 px-3 sm:px-4 min-w-0 w-full flex flex-col gap-8 pb-20">
+    <main class="flex-1 px-3 sm:px-4 min-w-0 w-full flex flex-col gap-6 pb-20">
 
-      <!-- Top Ad REMOVED to shift layout up -->
+      <!-- 1. LIVE WINNING NUMBERS & STATS BANNER -->
+      <section class="w-full max-w-4xl mx-auto z-10">
+        <div class="bg-panel rounded-2xl border border-slate-700/60 shadow-lg overflow-hidden">
+          <div class="p-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Left: Draw Title & Date -->
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-gold-500/20 border border-gold-500/40 text-gold-400 text-xs font-extrabold">최신 당첨결과</span>
+                  <h2 id="latest-draw-title" class="text-base sm:text-lg font-extrabold text-white">제 ----회 로또 당첨번호</h2>
+                </div>
+                <p id="latest-draw-meta" class="text-xs text-slate-400 mt-0.5">데이터 불러오는 중...</p>
+              </div>
+              <button type="button" id="toggle-stats-drawer"
+                class="md:hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-gold-400 border border-slate-700 flex items-center gap-1">
+                <span>트렌드 통계</span>
+                <span class="material-symbols-outlined text-sm">expand_more</span>
+              </button>
+            </div>
 
-      <!-- STAGE SECTION: 3D Machine Effect -->
+            <!-- Center: Winning Balls -->
+            <div id="latest-balls-container" class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+              <!-- JS injects latest winning balls + bonus ball -->
+            </div>
+
+            <!-- Right: Toggle Deep Stats Button (PC) -->
+            <div class="hidden md:flex items-center gap-2">
+              <button type="button" id="toggle-stats-drawer-pc"
+                class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-slate-200 hover:text-gold-400 border border-slate-700 transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-gold-400">insights</span>
+                <span>역대 핫/콜드 분석</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Trend Insights Drawer -->
+          <div id="stats-drawer" class="hidden border-t border-slate-800 bg-slate-900/60 p-4 sm:px-6 animate-fade-in-up">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-rose-400 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">local_fire_department</span> 최근 15주 핫 넘버 (최다 출현)
+                  </span>
+                  <button type="button" data-quick-apply="hot" class="text-[11px] text-gold-400 hover:underline font-bold">고정수 추천받기</button>
+                </div>
+                <div id="stat-hot-numbers" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+
+              <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-sky-400 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">ac_unit</span> 최근 10주 미출현 (콜드 넘버)
+                  </span>
+                  <button type="button" data-quick-apply="cold" class="text-[11px] text-gold-400 hover:underline font-bold">1개 고정 추가</button>
+                </div>
+                <div id="stat-cold-numbers" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+
+              <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-emerald-400 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">sync_alt</span> 직전 회차 이월수 & 이웃수(±1)
+                  </span>
+                  <button type="button" data-quick-apply="carry" class="text-[11px] text-gold-400 hover:underline font-bold">이월수 1개 픽</button>
+                </div>
+                <div id="stat-carry-numbers" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STAGE SECTION: 3D Machine + Strategy Bar + Analysis Report -->
       <section class="relative w-full max-w-4xl mx-auto z-10">
         <!-- Glass Panel Background -->
         <div class="absolute inset-0 bg-panel rounded-[2rem] shadow-glass border border-slate-700/50"></div>
         <div
-          class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.1)_0%,transparent_60%)] rounded-[2rem]">
+          class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.12)_0%,transparent_60%)] rounded-[2rem] pointer-events-none">
         </div>
 
-        <div class="relative z-10 p-6 sm:p-10 flex flex-col items-center">
+        <div class="relative z-10 p-5 sm:p-8 flex flex-col items-center">
+
+          <!-- Top Strategy Bar & Game Count Selector -->
+          <div class="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
+            <!-- Strategy Presets -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-darkbg/80 p-1.5 rounded-xl border border-slate-700/70" id="strategy-tabs">
+              <button type="button" data-strategy="golden"
+                class="strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold-500 text-white shadow">
+                🏆 AI 황금 밸런스 (추천)
+              </button>
+              <button type="button" data-strategy="trend"
+                class="strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                🔥 핫·이월 트렌드 공략
+              </button>
+              <button type="button" data-strategy="cold"
+                class="strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                ❄️ 미출현 반등 공략
+              </button>
+              <button type="button" data-strategy="pure"
+                class="strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                🎲 순수 랜덤
+              </button>
+            </div>
+
+            <!-- 1 Game vs 5 Games (1 Ticket) Toggle -->
+            <div class="flex items-center bg-darkbg/80 p-1.5 rounded-xl border border-slate-700/70 self-end sm:self-auto" id="count-tabs">
+              <button type="button" data-count="1"
+                class="count-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-700 text-white shadow">
+                1게임 집중
+              </button>
+              <button type="button" data-count="5"
+                class="count-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                5게임 (1장 풀세트)
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Filter Summary Pills -->
+          <div id="active-filter-pills" class="w-full flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
+            <!-- JS injects active filter badges -->
+          </div>
 
           <!-- Main Display Area (The "Machine") -->
           <div id="machine-stage"
-            class="w-full min-h-[220px] sm:min-h-[280px] bg-darkbg rounded-2xl border-2 border-slate-700/50 shadow-inner flex flex-col items-center justify-center relative overflow-hidden mb-8 transition-all">
+            class="w-full min-h-[200px] sm:min-h-[240px] bg-darkbg rounded-2xl border-2 border-slate-700/60 shadow-inner flex flex-col items-center justify-center relative overflow-hidden mb-6 transition-all">
             <!-- Decor: Grid Lines -->
             <div class="absolute inset-0 opacity-10 pointer-events-none"
               style="background-image: linear-gradient(#334155 1px, transparent 1px), linear-gradient(90deg, #334155 1px, transparent 1px); background-size: 20px 20px;">
@@ -123,206 +242,302 @@
 
             <!-- Result Balls Container -->
             <div id="result-container"
-              class="relative z-20 flex flex-wrap justify-center gap-3 sm:gap-5 p-4 min-h-[80px]">
-              <div class="text-slate-500 text-sm sm:text-base animate-pulse font-medium">
-                행운의 번호를 생성해보세요
+              class="relative z-20 flex flex-wrap justify-center items-center gap-2.5 sm:gap-4 p-4 min-h-[84px]">
+              <div class="text-slate-400 text-sm sm:text-base font-medium text-center">
+                <span class="text-gold-400 font-bold">AI 황금 밸런스 엔진</span>이 준비되었습니다.<br>
+                <span class="text-xs text-slate-500">아래 버튼을 눌러 역대 당첨 통계 기반 최적의 번호를 추출하세요.</span>
               </div>
+            </div>
+
+            <!-- Real-time Analysis Grade Report (Appears right below balls inside stage) -->
+            <div id="analysis-report"
+              class="hidden relative z-20 w-full max-w-2xl mx-auto px-4 pb-4 animate-fade-in-up">
+              <!-- JS injects grade & 6 statistical metrics -->
             </div>
 
             <!-- Loading Indicator -->
             <div id="loading-spinner"
-              class="hidden absolute inset-0 z-30 flex items-center justify-center bg-darkbg/80 backdrop-blur-sm">
+              class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-darkbg/85 backdrop-blur-sm gap-3">
               <div class="relative">
                 <div class="w-16 h-16 border-4 border-slate-700 border-t-gold-500 rounded-full animate-spin"></div>
                 <div class="absolute inset-0 flex items-center justify-center">
                   <span class="material-symbols-outlined text-gold-500 animate-pulse">casino</span>
                 </div>
               </div>
+              <div id="sim-status-msg" class="text-xs sm:text-sm font-bold text-gold-400 tracking-wide animate-pulse">
+                몬테카를로 시뮬레이션 가동 중...
+              </div>
             </div>
           </div>
 
-          <!-- Action Button -->
-          <button type="button" id="generate-btn"
-            class="group relative w-full max-w-[320px] h-[64px] rounded-full bg-gradient-to-b from-gold-400 to-gold-600 text-white font-bold text-xl shadow-[0_10px_20px_-5px_rgba(245,158,11,0.4)] hover:shadow-[0_15px_30px_-5px_rgba(245,158,11,0.6)] hover:-translate-y-1 active:translate-y-0.5 transition-all overflow-hidden border-t border-gold-300">
-            <span
-              class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:animate-shine pointer-events-none"></span>
-            <div class="flex items-center justify-center gap-2 pointer-events-none">
+          <!-- Action Buttons Row -->
+          <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button type="button" id="generate-btn"
+              class="group relative w-full max-w-[320px] h-[60px] rounded-full bg-gradient-to-b from-gold-400 to-gold-600 text-white font-bold text-lg sm:text-xl shadow-[0_10px_20px_-5px_rgba(245,158,11,0.4)] hover:shadow-[0_15px_30px_-5px_rgba(245,158,11,0.6)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all overflow-hidden border-t border-gold-300">
               <span
-                class="material-symbols-outlined text-3xl group-hover:rotate-180 transition-transform duration-700">sync</span>
-              <span class="tracking-wide">번호 생성 (START)</span>
-            </div>
-          </button>
+                class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:animate-shine pointer-events-none"></span>
+              <div class="flex items-center justify-center gap-2 pointer-events-none">
+                <span
+                  class="material-symbols-outlined text-2xl sm:text-3xl group-hover:rotate-180 transition-transform duration-700">auto_awesome</span>
+                <span class="tracking-wide" id="generate-btn-text">황금 번호 추출 (START)</span>
+              </div>
+            </button>
+
+            <button type="button" id="open-slip-btn"
+              class="hidden h-[50px] sm:h-[60px] px-5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-600 hover:border-gold-500/60 transition-all items-center justify-center gap-2 shadow-lg">
+              <span class="material-symbols-outlined text-rose-400">receipt_long</span>
+              <span>실제 마킹 용지 보기</span>
+            </button>
+          </div>
 
           <!-- 5 Sets Result (Collapsible) -->
           <div id="set-result-container"
-            class="hidden w-full mt-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 backdrop-blur-sm animate-fade-in-up">
-            <!-- JS injects content here -->
+            class="hidden w-full mt-6 bg-slate-900/70 rounded-2xl p-4 sm:p-5 border border-slate-700/60 backdrop-blur-sm animate-fade-in-up">
+            <!-- JS injects 5 sets with individual grades & actions -->
           </div>
         </div>
       </section>
 
-      <!-- DASHBOARD GRID -->
+      <!-- 3. UNIFIED DASHBOARD GRID (Smart Filter & Number Board + History/Favorites) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full max-w-4xl mx-auto z-10">
 
-        <!-- Controls (Left/Top) -->
+        <!-- Left Column: Unified Number Board & 6 Statistical Filters (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-          <!-- Mode Tabs -->
-          <div class="bg-panel rounded-2xl p-2 border border-slate-700/50 flex flex-wrap gap-1 shadow-lg"
-            id="mode-tabs">
-            <button type="button" data-mode="random"
-              class="flex-1 min-w-[80px] py-2.5 rounded-xl text-sm font-bold transition-all bg-gold-500 text-white shadow-md">랜덤</button>
-            <button type="button" data-mode="exclude"
-              class="flex-1 min-w-[80px] py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700/50">제외수</button>
-            <button type="button" data-mode="include"
-              class="flex-1 min-w-[80px] py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700/50">고정수</button>
-            <button type="button" data-mode="pattern"
-              class="flex-1 min-w-[80px] py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700/50">패턴</button>
-            <button type="button" data-mode="set"
-              class="flex-1 min-w-[80px] py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700/50">5세트</button>
-          </div>
 
-          <!-- Dynamic Options Area -->
-          <div id="options-area"
-            class="bg-panel rounded-2xl p-6 border border-slate-700/50 min-h-[240px] shadow-lg flex flex-col">
-
-            <!-- Random Intro -->
-            <div id="opt-random" class="flex-1 flex flex-col items-center justify-center text-center p-4">
-              <div
-                class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 border border-slate-700">
-                <span class="material-symbols-outlined text-3xl text-gold-500">shuffle</span>
+          <!-- Panel A: 6 Golden Statistical Filters -->
+          <div class="bg-panel rounded-2xl p-5 sm:p-6 border border-slate-700/50 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+              <div>
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                  <span class="material-symbols-outlined text-gold-500 text-xl">tune</span>
+                  당첨 확률 최적화 6대 통계 필터
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">역대 당첨번호의 80%가 집중된 정규분포 황금 구간으로 조합을 정밀 필터링합니다.</p>
               </div>
-              <h3 class="text-lg font-bold text-slate-200">완전 무작위 추천</h3>
-              <p class="text-sm text-slate-400 mt-2">가장 순수한 확률에 기반하여<br>행운의 번호를 추출합니다.</p>
+              <button type="button" id="apply-golden-all"
+                class="text-xs px-3 py-1.5 rounded-lg bg-gold-500/15 text-gold-400 border border-gold-500/30 hover:bg-gold-500/25 font-bold transition-colors">
+                황금 필터 전체 켜기
+              </button>
             </div>
 
-            <!-- Number Selector (Exclude/Include) -->
-            <div id="opt-selector" class="hidden w-full h-full flex flex-col">
-              <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-700/50">
-                <span id="selector-msg" class="text-sm font-bold text-slate-300">번호 선택</span>
-                <button type="button" id="reset-selector"
-                  class="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300 hover:bg-red-500/20 hover:text-red-400 transition-colors">전체
-                  해제</button>
-              </div>
-              <div id="number-grid" class="grid grid-cols-7 sm:grid-cols-9 gap-2">
-                <!-- JS Injected -->
-              </div>
-            </div>
-
-            <!-- Pattern Config (Expanded) -->
-            <div id="opt-pattern" class="hidden w-full flex flex-col gap-3">
-              <div class="text-sm text-slate-400 mb-2 font-medium">원하는 패턴을 선택하세요 (다중 선택 가능)</div>
-
-              <!-- Odd/Even -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Filter 1: Sum Range (100~175) -->
               <label
-                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-gold-500/50 cursor-pointer transition-all select-none">
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-                    <span class="material-symbols-outlined text-lg">contrast</span>
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold text-slate-200 group-hover:text-gold-400">홀짝 밸런스 (3:3)</div>
-                    <div class="text-[10px] text-slate-500">홀수/짝수 균등 배분</div>
-                  </div>
-                </div>
-                <div class="relative">
-                  <input type="checkbox" id="chk-oddeven" class="peer sr-only">
-                  <div
-                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
-                  </div>
-                </div>
-              </label>
-
-              <!-- Low/High -->
-              <label
-                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-gold-500/50 cursor-pointer transition-all select-none">
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">
-                    <span class="material-symbols-outlined text-lg">stairs</span>
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold text-slate-200 group-hover:text-gold-400">고저 밸런스 (3:3)</div>
-                    <div class="text-[10px] text-slate-500">1-22 / 23-45 균등 배분</div>
-                  </div>
-                </div>
-                <div class="relative">
-                  <input type="checkbox" id="chk-lowhigh" class="peer sr-only">
-                  <div
-                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
-                  </div>
-                </div>
-              </label>
-
-              <!-- Sum Filter (New) -->
-              <label
-                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-gold-500/50 cursor-pointer transition-all select-none">
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center text-green-400">
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
                     <span class="material-symbols-outlined text-lg">functions</span>
                   </div>
                   <div>
-                    <div class="text-sm font-bold text-slate-200 group-hover:text-gold-400">총합 구간 필터</div>
-                    <div class="text-[10px] text-slate-500">6개 번호의 합을 100~175 사이로 제한</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">총합 황금구간 (100~175)</div>
+                    <div class="text-[11px] text-slate-400">역대 당첨번호 78%가 분포하는 합계</div>
                   </div>
                 </div>
-                <div class="relative">
-                  <input type="checkbox" id="chk-sum" class="peer sr-only">
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-sum" class="peer sr-only" checked>
                   <div
                     class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
                   </div>
                 </div>
               </label>
 
-              <!-- Consecutive Filter (New) -->
+              <!-- Filter 2: AC Complexity (>= 7) -->
               <label
-                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700 hover:border-gold-500/50 cursor-pointer transition-all select-none">
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center text-red-400">
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                    <span class="material-symbols-outlined text-lg">hub</span>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">AC 산술 복잡도 (7~10)</div>
+                    <div class="text-[11px] text-slate-400">규칙적 간격(등차수열) 인위적 조합 배제</div>
+                  </div>
+                </div>
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-ac" class="peer sr-only" checked>
+                  <div
+                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
+                  </div>
+                </div>
+              </label>
+
+              <!-- Filter 3: Odd/Even Balance (2:4 ~ 4:2) -->
+              <label
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+                    <span class="material-symbols-outlined text-lg">contrast</span>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">홀짝 황금비율 (2:4~4:2)</div>
+                    <div class="text-[11px] text-slate-400">홀수/짝수 극단적 쏠림(6:0, 5:1) 제외</div>
+                  </div>
+                </div>
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-oddeven" class="peer sr-only" checked>
+                  <div
+                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
+                  </div>
+                </div>
+              </label>
+
+              <!-- Filter 4: Low/High Balance (2:4 ~ 4:2) -->
+              <label
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                    <span class="material-symbols-outlined text-lg">stairs</span>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">고저 황금비율 (2:4~4:2)</div>
+                    <div class="text-[11px] text-slate-400">저번호(1~22)·고번호(23~45) 균형 배분</div>
+                  </div>
+                </div>
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-lowhigh" class="peer sr-only" checked>
+                  <div
+                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
+                  </div>
+                </div>
+              </label>
+
+              <!-- Filter 5: Consecutive & Same Last Digit Filter -->
+              <label
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-rose-500/20 flex items-center justify-center text-rose-400 shrink-0">
                     <span class="material-symbols-outlined text-lg">do_not_step</span>
                   </div>
                   <div>
-                    <div class="text-sm font-bold text-slate-200 group-hover:text-gold-400">연속 번호 제한</div>
-                    <div class="text-[10px] text-slate-500">3개 이상의 연속된 숫자(예: 1,2,3) 제외</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">3연번 & 동일 끝수 제한</div>
+                    <div class="text-[11px] text-slate-400">3연속 숫자 및 같은 끝자리 3개 이상 제외</div>
                   </div>
                 </div>
-                <div class="relative">
-                  <input type="checkbox" id="chk-consecutive" class="peer sr-only">
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-consecutive" class="peer sr-only" checked>
+                  <div
+                    class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
+                  </div>
+                </div>
+              </label>
+
+              <!-- Filter 6: Section Concentration & Past 1st Prize Exclusion -->
+              <label
+                class="group flex items-center justify-between p-3 rounded-xl bg-slate-800/50 border border-slate-700/80 hover:border-gold-500/50 cursor-pointer transition-all select-none">
+                <div class="flex items-center gap-3 pr-2">
+                  <div class="w-8 h-8 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
+                    <span class="material-symbols-outlined text-lg">verified_user</span>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-gold-400">구간 편중 & 역대 1등 중복 제외</div>
+                    <div class="text-[11px] text-slate-400">한 구간 4개 쏠림 방지 + 과거 1등 조합 제외</div>
+                  </div>
+                </div>
+                <div class="relative shrink-0">
+                  <input type="checkbox" id="chk-pastdup" class="peer sr-only" checked>
                   <div
                     class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-500">
                   </div>
                 </div>
               </label>
             </div>
+          </div>
 
-            <!-- Set Analysis -->
-            <div id="opt-set" class="hidden flex-1 flex flex-col items-center justify-center text-center p-4">
-              <div
-                class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 border border-slate-700">
-                <span class="material-symbols-outlined text-3xl text-green-500">layers</span>
+          <!-- Panel B: Unified Interactive Number Selector (Fixed + Excluded Simultaneously) -->
+          <div class="bg-panel rounded-2xl p-5 sm:p-6 border border-slate-700/50 shadow-lg flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+              <div>
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                  <span class="material-symbols-outlined text-gold-500 text-xl">apps</span>
+                  스마트 고정수 · 제외수 통합 번호판
+                </h3>
+                <p id="selector-msg" class="text-xs text-slate-400 mt-0.5">
+                  고정수(초록) 최대 5개, 제외수(빨강) 최대 35개를 동시에 지정할 수 있습니다.
+                </p>
               </div>
-              <h3 class="text-lg font-bold text-slate-200">5세트 시뮬레이션</h3>
-              <p class="text-sm text-slate-400 mt-2">5번의 가상 추첨을 진행한 뒤<br>가장 확률 높은 조합을 분석합니다.</p>
+
+              <!-- Brush Mode Toggle (Include vs Exclude) -->
+              <div class="flex items-center gap-1.5 bg-darkbg p-1 rounded-xl border border-slate-700 self-start sm:self-auto">
+                <button type="button" id="brush-include"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  고정수 선택 (<span id="count-include">0</span>/5)
+                </button>
+                <button type="button" id="brush-exclude"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                  제외수 선택 (<span id="count-exclude">0</span>)
+                </button>
+                <button type="button" id="reset-selector"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-rose-500/20 hover:text-rose-400 transition-colors"
+                  title="선택 초기화">
+                  초기화
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Helper Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5 mb-4">
+              <span class="text-[11px] text-slate-400 font-semibold mr-1">원클릭 도우미:</span>
+              <button type="button" data-helper="mark-last-exclude"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                직전 당첨번호 전체 제외
+              </button>
+              <button type="button" data-helper="pick-one-carry"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition-colors">
+                직전 이월수 1개 자동고정
+              </button>
+              <button type="button" data-helper="pick-one-neighbor"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition-colors">
+                이웃수(±1) 1개 자동고정
+              </button>
+              <button type="button" data-helper="toggle-badges" id="btn-toggle-badges"
+                class="text-[11px] px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-400 border border-gold-500/30 transition-colors font-semibold">
+                번호판에 핫/이월 표시 ON
+              </button>
+            </div>
+
+            <!-- 1~45 Number Grid -->
+            <div id="number-grid" class="grid grid-cols-7 sm:grid-cols-9 gap-2">
+              <!-- JS Injected 1..45 -->
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-end gap-4 mt-3 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> 🔥 최근 핫넘버</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span> ❄️ 10주 미출현</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> ⚡ 직전 당첨(이월)</span>
             </div>
           </div>
+
         </div>
 
-        <!-- History (Right/Bottom) -->
+        <!-- Right Column: History & Favorites (4 cols) -->
         <div class="lg:col-span-4 h-full">
           <div class="bg-panel rounded-2xl border border-slate-700/50 shadow-lg flex flex-col h-full">
-            <div
-              class="p-4 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/30 rounded-t-2xl">
-              <h3 class="font-bold text-slate-200 flex items-center gap-2">
-                <span class="material-symbols-outlined text-gold-500 text-sm">history</span> 히스토리
-              </h3>
+            <!-- Header & Tabs -->
+            <div class="p-3.5 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/30 rounded-t-2xl">
+              <div class="flex items-center gap-1 bg-darkbg p-1 rounded-xl border border-slate-700/80">
+                <button type="button" id="tab-history-all"
+                  class="px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-white transition-all">
+                  추출 기록 (<span id="history-count">0</span>)
+                </button>
+                <button type="button" id="tab-history-fav"
+                  class="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1">
+                  <span>⭐ 보관함</span> (<span id="fav-count">0</span>)
+                </button>
+              </div>
+
               <button type="button" id="clear-history"
                 class="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400 transition-colors"
-                title="기록 삭제">
+                title="일반 기록 삭제 (보관함 제외)">
                 <span class="material-symbols-outlined text-lg">delete</span>
               </button>
             </div>
+
             <!-- Constrained Max Height for scrolling -->
-            <div id="history-list" class="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar max-h-[320px]">
-              <!-- Items -->
-              <div class="flex flex-col items-center justify-center h-full text-slate-500 gap-2 opacity-60">
+            <div id="history-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar max-h-[580px]">
+              <div class="flex flex-col items-center justify-center h-full text-slate-500 gap-2 opacity-60 min-h-[220px]">
                 <span class="material-symbols-outlined text-4xl">inbox</span>
                 <span class="text-xs">저장된 기록이 없습니다</span>
               </div>
@@ -334,7 +549,6 @@
 
       <!-- Bottom Ad -->
       <div class="w-full flex justify-center mt-8">
-        <!-- Fixed height 90px, transparent -->
         <div class="ad-container w-full max-w-[728px] h-[90px] flex items-center justify-center overflow-hidden">
           <!-- Google AdSense -->
           <ins class="adsbygoogle" style="display:block;width:728px;height:90px"
@@ -344,15 +558,14 @@
 
       <!-- Footer -->
       <footer class="mt-auto pt-8 border-t border-slate-800/50 text-center">
-        <p class="text-slate-400 text-xs">© 2024 Golden Lotto Premium. All rights reserved.</p>
-        <p class="text-slate-600 text-[10px] mt-1">본 서비스의 번호 생성 결과는 확률에 기반하며 당첨을 보장하지 않습니다.</p>
+        <p class="text-slate-400 text-xs">© 2026 Golden Lotto Premium PRO. All rights reserved.</p>
+        <p class="text-slate-500 text-[11px] mt-1">역대 동행복권 당첨번호 오픈 데이터 자동 동기화 적용 · 본 서비스의 통계 필터는 당첨을 보장하지 않습니다.</p>
       </footer>
 
     </main>
 
     <!-- Right Ad (PC) -->
     <aside class="hidden xl:flex w-[180px] flex-col items-center sticky top-24 h-[fit-content] shrink-0 z-10 ml-6">
-      <!-- Fixed dimensions 160x600, transparent -->
       <div class="ad-container w-[160px] h-[600px] flex items-center justify-center overflow-hidden">
         <!-- Google AdSense -->
         <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-6187864051704055"
@@ -360,6 +573,44 @@
       </div>
     </aside>
 
+  </div>
+
+  <!-- Real Lotto Paper Slip Modal -->
+  <div id="slip-modal"
+    class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in-up">
+    <div class="bg-panel border border-slate-700 rounded-2xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-rose-500">receipt_long</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">실제 로또 마킹 용지 (오프라인 복권방 마킹용)</h3>
+        </div>
+        <button type="button" id="close-slip-modal"
+          class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-4">
+        복권 판매점에서 아래 검은색 마킹 위치를 그대로 보고 수성펜으로 마킹하시면 됩니다.
+      </p>
+
+      <!-- Paper Slip Container -->
+      <div id="slip-games-container" class="overflow-x-auto pb-2 custom-scrollbar">
+        <!-- JS injects A~E Lotto Slip Grids -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center">
+        <button type="button" id="copy-all-slip-btn"
+          class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+          <span class="material-symbols-outlined text-sm">content_copy</span>
+          전체 게임 번호 텍스트 복사
+        </button>
+        <button type="button" id="close-slip-modal-bottom"
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+          닫기
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast -->
