@@ -1,4 +1,4 @@
-// Golden Lotto Premium PRO - Statistical & Monte Carlo Engine
+// Golden Lotto Premium PRO - Statistical & Monte Carlo Engine (Mobile-Optimized UI)
 
 const BASELINE_RECENT_DRAWS = [
   { draw_no: 1249, date: '2026-11-07', numbers: [2, 11, 16, 25, 34, 35], bonus_no: 14, prize1: 2025045509, winners1: 14 },
@@ -138,11 +138,9 @@ function initApp() {
   // 1. HISTORICAL DATA AUTO-SYNC ENGINE (Zero API Key, Auto Weekly Updates)
   // =========================================================================
   async function syncHistoricalData() {
-    // Initialize with baseline first so UI is immediately responsive
     processDrawsData(BASELINE_RECENT_DRAWS, false);
 
     try {
-      // Load cached draws from localStorage if available
       const cachedRaw = localStorage.getItem('lotto_pro_draws_cache_v1');
       let cachedDraws = null;
       if (cachedRaw) {
@@ -152,7 +150,6 @@ function initApp() {
         }
       }
 
-      // Fetch latest draw info from CORS-enabled public Korean Lotto dataset
       const latestRes = await fetch('https://smok95.github.io/lotto/results/latest.json', { cache: 'no-store' });
       if (!latestRes.ok) throw new Error('Latest fetch failed');
       const latestJson = await latestRes.json();
@@ -160,7 +157,6 @@ function initApp() {
       const cachedMaxDraw = cachedDraws && cachedDraws.length ? cachedDraws[cachedDraws.length - 1].draw_no : 0;
 
       if (!cachedDraws || cachedDraws.length < 1000 || latestJson.draw_no > cachedMaxDraw) {
-        // Fetch full historical dataset (1st draw ~ latest draw)
         const allRes = await fetch('https://smok95.github.io/lotto/results/all.json');
         if (allRes.ok) {
           const allJson = await allRes.json();
@@ -174,14 +170,11 @@ function initApp() {
           }));
           try {
             localStorage.setItem('lotto_pro_draws_cache_v1', JSON.stringify(compactDraws));
-          } catch (storageErr) {
-            // If storage quota exceeded, keep in memory
-          }
+          } catch (storageErr) {}
           processDrawsData(compactDraws, true);
         }
       }
     } catch (err) {
-      // Fallback: keep baseline or cached data smoothly
       if (els.syncText) {
         els.syncText.textContent = `내장 통계 데이터 활성화 (제${state.stats.latestDraw.draw_no}회 기준)`;
       }
@@ -191,11 +184,9 @@ function initApp() {
   function processDrawsData(drawsArray, isFullSync) {
     if (!Array.isArray(drawsArray) || drawsArray.length === 0) return;
 
-    // Sort ascending by draw_no
     const sorted = [...drawsArray].sort((a, b) => a.draw_no - b.draw_no);
     state.draws = sorted;
 
-    // Build O(1) lookup set for all historical 1st-prize combinations
     state.pastWinningKeySet.clear();
     const allTimeFreq = {};
     for (let i = 1; i <= 45; i++) allTimeFreq[i] = 0;
@@ -210,11 +201,9 @@ function initApp() {
     state.stats.latestDraw = latest;
     state.stats.allTimeFreq = allTimeFreq;
 
-    // Carryover numbers (from latest draw)
     const carry = [...latest.numbers].sort((a, b) => a - b);
     state.stats.carryNumbers = carry;
 
-    // Neighbor numbers (±1 of latest draw, excluding carry numbers themselves)
     const neighborSet = new Set();
     carry.forEach(n => {
       if (n - 1 >= 1 && !carry.includes(n - 1)) neighborSet.add(n - 1);
@@ -222,7 +211,6 @@ function initApp() {
     });
     state.stats.neighborNumbers = Array.from(neighborSet).sort((a, b) => a - b);
 
-    // Recent 15 draws for Hot numbers
     const recent15 = sorted.slice(-15);
     const freq15 = {};
     for (let i = 1; i <= 45; i++) freq15[i] = 0;
@@ -236,7 +224,6 @@ function initApp() {
       .sort((a, b) => b.count - a.count || a.num - b.num);
     state.stats.hotNumbers = hotSorted.slice(0, 10).map(x => x.num);
 
-    // Recent 10 draws for Cold (unseen) numbers
     const recent10 = sorted.slice(-10);
     const seen10 = new Set();
     recent10.forEach(d => d.numbers.forEach(n => seen10.add(n)));
@@ -246,7 +233,6 @@ function initApp() {
     }
     state.stats.coldNumbers = cold;
 
-    // Update Top UI Banner & Grid Badges
     renderLatestBanner(isFullSync, sorted.length);
     renderNumberGrid();
   }
@@ -274,32 +260,31 @@ function initApp() {
 
     if (els.latestBalls) {
       const mainBalls = latest.numbers.map(n =>
-        `<span class="lotto-ball-static ${getBallColorClass(n)} w-8 h-8 sm:w-9 sm:h-9 text-xs sm:text-sm">${n}</span>`
+        `<span class="lotto-ball-static ${getBallColorClass(n)} w-9 h-9 sm:w-9 sm:h-9 text-sm sm:text-sm">${n}</span>`
       ).join('');
       const bonusBall = latest.bonus_no
-        ? `<span class="text-slate-500 font-bold mx-0.5 text-sm">+</span>
-           <span class="lotto-ball-static ${getBallColorClass(latest.bonus_no)} w-8 h-8 sm:w-9 sm:h-9 text-xs sm:text-sm opacity-90" title="보너스 번호">${latest.bonus_no}</span>`
+        ? `<span class="text-slate-400 font-bold mx-0.5 text-sm">+</span>
+           <span class="lotto-ball-static ${getBallColorClass(latest.bonus_no)} w-9 h-9 sm:w-9 sm:h-9 text-sm sm:text-sm opacity-90" title="보너스 번호">${latest.bonus_no}</span>`
         : '';
       els.latestBalls.innerHTML = mainBalls + bonusBall;
     }
 
-    // Populate Drawer Insights
     if (els.statHot) {
       els.statHot.innerHTML = state.stats.hotNumbers.slice(0, 8).map(n =>
-        `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${getTextColorClass(n)}">${n}번</span>`
+        `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap ${getTextColorClass(n)}">${n}번</span>`
       ).join('');
     }
     if (els.statCold) {
       els.statCold.innerHTML = state.stats.coldNumbers.slice(0, 10).map(n =>
-        `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${getTextColorClass(n)}">${n}번</span>`
+        `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap ${getTextColorClass(n)}">${n}번</span>`
       ).join('');
     }
     if (els.statCarry) {
       const carryHtml = state.stats.carryNumbers.map(n =>
-        `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300" title="직전 당첨(이월수)">이월 ${n}</span>`
+        `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 whitespace-nowrap" title="직전 당첨(이월수)">이월 ${n}</span>`
       ).join('');
       const neighborHtml = state.stats.neighborNumbers.slice(0, 5).map(n =>
-        `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300" title="이웃수(±1)">이웃 ${n}</span>`
+        `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold border border-amber-500/40 bg-amber-500/10 text-amber-300 whitespace-nowrap" title="이웃수(±1)">이웃 ${n}</span>`
       ).join('');
       els.statCarry.innerHTML = carryHtml + neighborHtml;
     }
@@ -312,24 +297,20 @@ function initApp() {
     const sorted = [...nums].sort((a, b) => a - b);
     const sum = sorted.reduce((acc, v) => acc + v, 0);
 
-    // Odd / Even
     const oddCount = sorted.filter(n => n % 2 !== 0).length;
     const evenCount = 6 - oddCount;
 
-    // Low (1~22) / High (23~45)
     const lowCount = sorted.filter(n => n <= 22).length;
     const highCount = 6 - lowCount;
 
-    // AC Value (Arithmetic Complexity)
     const diffs = new Set();
     for (let i = 0; i < 6; i++) {
       for (let j = i + 1; j < 6; j++) {
         diffs.add(sorted[j] - sorted[i]);
       }
     }
-    const ac = diffs.size - 5; // Ranges from 0 to 10
+    const ac = diffs.size - 5;
 
-    // Last digits (끝수)
     const endDigits = sorted.map(n => n % 10);
     const endDigitSum = endDigits.reduce((a, b) => a + b, 0);
     const endFreq = {};
@@ -339,7 +320,6 @@ function initApp() {
       if (endFreq[d] > maxSameEndDigit) maxSameEndDigit = endFreq[d];
     });
 
-    // Consecutive run length
     let maxConsecutive = 1;
     let currentRun = 1;
     let consecutivePairs = 0;
@@ -353,7 +333,6 @@ function initApp() {
       }
     }
 
-    // 10s Section concentration
     const sections = [0, 0, 0, 0, 0];
     sorted.forEach(n => {
       const idx = Math.min(4, Math.floor((n - 1) / 10));
@@ -361,14 +340,11 @@ function initApp() {
     });
     const maxSectionCount = Math.max(...sections);
 
-    // Primes count
     const primeCount = sorted.filter(n => PRIME_SET.has(n)).length;
 
-    // Past 1st prize exact match check
     const key = sorted.join(',');
     const isPastFirstPrize = state.pastWinningKeySet.has(key);
 
-    // Check historical 2nd / 3rd prize matches across synced draws
     let past2ndCount = 0;
     let past3rdCount = 0;
     if (state.draws.length > 0) {
@@ -385,33 +361,26 @@ function initApp() {
       }
     }
 
-    // Calculate Statistical Fitness Score (0 ~ 100)
     let score = 100;
 
-    // 1. Sum evaluation (Optimal core: 115~160, Acceptable: 100~175)
     if (sum < 100 || sum > 175) score -= 22;
     else if (sum < 112 || sum > 164) score -= 5;
 
-    // 2. AC evaluation (Optimal: 8~10, Good: 7)
     if (ac < 7) score -= (7 - ac) * 10;
     else if (ac === 7) score -= 3;
 
-    // 3. Odd/Even balance (Optimal: 3:3 or 2:4/4:2)
     if (oddCount === 0 || oddCount === 6) score -= 20;
     else if (oddCount === 1 || oddCount === 5) score -= 10;
     else if (oddCount !== 3) score -= 2;
 
-    // 4. Low/High balance (Optimal: 3:3 or 2:4/4:2)
     if (lowCount === 0 || lowCount === 6) score -= 20;
     else if (lowCount === 1 || lowCount === 5) score -= 10;
     else if (lowCount !== 3) score -= 2;
 
-    // 5. Consecutive & End Digits
     if (maxConsecutive >= 3) score -= 18;
     if (maxSameEndDigit >= 3) score -= 14;
     if (endDigitSum < 14 || endDigitSum > 38) score -= 6;
 
-    // 6. Section concentration & Past 1st duplicate
     if (maxSectionCount >= 4) score -= 15;
     if (isPastFirstPrize) score -= 30;
     if (primeCount === 0 || primeCount >= 5) score -= 5;
@@ -516,7 +485,6 @@ function initApp() {
     const chosen = [...fixed];
     const available = [...pool];
 
-    // Special injection for 'trend' or 'cold' strategies if user hasn't locked all slots
     if (chosen.length <= 4) {
       if (state.strategy === 'trend') {
         const trendPool = available.filter(n =>
@@ -561,7 +529,6 @@ function initApp() {
     const validCandidates = [];
     let bestFallback = null;
 
-    // Run up to 3,500 Monte Carlo trials per game
     const maxTrials = state.strategy === 'pure' ? 50 : 3500;
 
     for (let i = 0; i < maxTrials; i++) {
@@ -582,13 +549,11 @@ function initApp() {
     }
 
     if (validCandidates.length > 0) {
-      // Sort by score descending and pick randomly among top-tier candidates
       validCandidates.sort((a, b) => b.score - a.score);
       const topSlice = validCandidates.slice(0, Math.min(6, validCandidates.length));
       return topSlice[Math.floor(Math.random() * topSlice.length)];
     }
 
-    // If user's fixed/excluded numbers made strict filters impossible, return best fallback with warning
     if (bestFallback) {
       bestFallback.relaxedWarning = true;
       return bestFallback;
@@ -610,22 +575,22 @@ function initApp() {
       cold: '❄️ 미출현 반등',
       pure: '🎲 순수 랜덤'
     };
-    pills.push(`<span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 font-bold">${stratLabels[state.strategy] || '커스텀'}</span>`);
+    pills.push(`<span class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 font-bold whitespace-nowrap">${stratLabels[state.strategy] || '커스텀'}</span>`);
 
     if (state.includedNumbers.size > 0) {
-      pills.push(`<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold">고정수 ${Array.from(state.includedNumbers).sort((a,b)=>a-b).join(', ')}</span>`);
+      pills.push(`<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold whitespace-nowrap">고정수 ${Array.from(state.includedNumbers).sort((a,b)=>a-b).join(', ')}</span>`);
     }
     if (state.excludedNumbers.size > 0) {
-      pills.push(`<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold">제외수 ${state.excludedNumbers.size}개 적용</span>`);
+      pills.push(`<span class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold whitespace-nowrap">제외수 ${state.excludedNumbers.size}개 적용</span>`);
     }
 
     if (state.strategy !== 'pure') {
-      if (state.filters.sum) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">총합 100~175</span>`);
-      if (state.filters.ac) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">AC복잡도 ≥7</span>`);
-      if (state.filters.oddEven) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">홀짝 2:4~4:2</span>`);
-      if (state.filters.lowHigh) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">고저 2:4~4:2</span>`);
-      if (state.filters.consecutive) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">3연번/3끝수 제외</span>`);
-      if (state.filters.pastDup) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">역대1등 중복제외</span>`);
+      if (state.filters.sum) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">총합 100~175</span>`);
+      if (state.filters.ac) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">AC ≥7</span>`);
+      if (state.filters.oddEven) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">홀짝 2:4~4:2</span>`);
+      if (state.filters.lowHigh) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">고저 2:4~4:2</span>`);
+      if (state.filters.consecutive) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">3연번/3끝수 제외</span>`);
+      if (state.filters.pastDup) pills.push(`<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">1등 중복제외</span>`);
     }
 
     els.activeFilterPills.innerHTML = pills.join('');
@@ -643,33 +608,32 @@ function initApp() {
       const isIncluded = state.includedNumbers.has(i);
       const isExcluded = state.excludedNumbers.has(i);
 
-      let cls = 'bg-slate-800/90 border-slate-700 text-slate-300 hover:border-gold-500 hover:text-white';
+      let cls = 'bg-slate-800/90 border-slate-700 text-slate-200 hover:border-gold-500 hover:text-white';
       if (isIncluded) {
         cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.35)] scale-105 font-extrabold ring-1 ring-emerald-400';
       } else if (isExcluded) {
         cls = 'bg-rose-500/20 border-rose-500/80 text-rose-400 opacity-75 line-through font-extrabold';
       }
 
-      btn.className = `num-btn aspect-square rounded-xl text-sm font-bold flex flex-col items-center justify-center border ${cls}`;
+      btn.className = `num-btn aspect-square rounded-xl text-base sm:text-base font-extrabold flex flex-col items-center justify-center border ${cls}`;
 
-      // Optional Hot / Cold / Carryover mini indicator dots
       let dotsHtml = '';
       if (state.showGridBadges) {
         const dots = [];
         if (state.stats.carryNumbers.includes(i)) {
-          dots.push('<span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="직전 당첨(이월수)"></span>');
+          dots.push('<span class="w-1.5 h-1.5 sm:w-1.5 sm:h-1.5 rounded-full bg-amber-400" title="직전 당첨(이월수)"></span>');
         }
         if (state.stats.hotNumbers.includes(i)) {
-          dots.push('<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="최근 핫넘버"></span>');
+          dots.push('<span class="w-1.5 h-1.5 sm:w-1.5 sm:h-1.5 rounded-full bg-rose-500" title="최근 핫넘버"></span>');
         } else if (state.stats.coldNumbers.includes(i)) {
-          dots.push('<span class="w-1.5 h-1.5 rounded-full bg-sky-400" title="10주 미출현 콜드넘버"></span>');
+          dots.push('<span class="w-1.5 h-1.5 sm:w-1.5 sm:h-1.5 rounded-full bg-sky-400" title="10주 미출현 콜드넘버"></span>');
         }
         if (dots.length > 0) {
           dotsHtml = `<div class="flex items-center gap-0.5 mt-0.5">${dots.join('')}</div>`;
         }
       }
 
-      btn.innerHTML = `<span>${i}</span>${dotsHtml}`;
+      btn.innerHTML = `<span class="leading-none">${i}</span>${dotsHtml}`;
       els.numberGrid.appendChild(btn);
     }
 
@@ -708,11 +672,11 @@ function initApp() {
   function setBrushMode(mode) {
     state.brushMode = mode;
     if (mode === 'include') {
-      els.brushInclude.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 flex items-center gap-1';
-      els.brushExclude.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1';
+      els.brushInclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushExclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
     } else {
-      els.brushExclude.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/50 flex items-center gap-1';
-      els.brushInclude.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1';
+      els.brushExclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushInclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
     }
   }
 
@@ -721,9 +685,9 @@ function initApp() {
     const btns = els.strategyTabs.querySelectorAll('button');
     btns.forEach(b => {
       if (b.dataset.strategy === strat) {
-        b.className = 'strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-gold-500 text-white shadow';
+        b.className = 'strategy-btn px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-gold-500 text-white shadow whitespace-nowrap text-center';
       } else {
-        b.className = 'strategy-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+        b.className = 'strategy-btn px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-bold transition-all text-slate-300 hover:text-white whitespace-nowrap text-center';
       }
     });
 
@@ -753,9 +717,9 @@ function initApp() {
     const btns = els.countTabs.querySelectorAll('button');
     btns.forEach(b => {
       if (parseInt(b.dataset.count, 10) === count) {
-        b.className = 'count-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-700 text-white shadow';
+        b.className = 'count-btn px-3.5 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-slate-700 text-white shadow whitespace-nowrap text-center';
       } else {
-        b.className = 'count-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+        b.className = 'count-btn px-3.5 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-bold transition-all text-slate-300 hover:text-white whitespace-nowrap text-center';
       }
     });
     if (els.generateBtnText) {
@@ -797,7 +761,6 @@ function initApp() {
 
       state.lastGeneratedSets = generatedAnalyses;
 
-      // Stage Shake + Dynamic Simulation Status Messages
       if (els.machineStage) els.machineStage.classList.add('animate-shake');
       if (els.loadingSpinner) els.loadingSpinner.classList.remove('hidden');
 
@@ -814,7 +777,6 @@ function initApp() {
       if (els.machineStage) els.machineStage.classList.remove('animate-shake');
       if (els.loadingSpinner) els.loadingSpinner.classList.add('hidden');
 
-      // Render Primary (1st) Set in Main Stage
       const primary = generatedAnalyses[0];
       for (let i = 0; i < primary.nums.length; i++) {
         createBall(primary.nums[i], i * 110);
@@ -822,21 +784,17 @@ function initApp() {
 
       await new Promise(r => setTimeout(r, primary.nums.length * 110 + 300));
 
-      // Render Real-time Statistical Analysis Report Card
       renderAnalysisReport(primary);
 
-      // Show Paper Slip Button
       if (els.openSlipBtn) {
         els.openSlipBtn.classList.remove('hidden');
         els.openSlipBtn.classList.add('inline-flex');
       }
 
-      // If 5 games mode, render all 5 games below
       if (generatedAnalyses.length > 1 && els.setResultContainer) {
         renderFiveSets(generatedAnalyses);
       }
 
-      // Save all generated sets to History
       generatedAnalyses.forEach(item => addToHistory(item));
 
       if (primary.relaxedWarning) {
@@ -859,7 +817,7 @@ function initApp() {
     const ball = document.createElement('div');
     const c = getBallColorClass(num);
 
-    ball.className = `lotto-ball ${c} w-14 h-14 sm:w-20 sm:h-20 text-xl sm:text-3xl`;
+    ball.className = `lotto-ball ${c} w-12 h-12 sm:w-20 sm:h-20 text-lg sm:text-3xl`;
     ball.textContent = num;
     ball.style.animation = `popIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards`;
     ball.style.animationDelay = `${delay}ms`;
@@ -883,45 +841,45 @@ function initApp() {
     els.analysisReport.innerHTML = `
       <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <span class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-extrabold border ${a.gradeColor}">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-extrabold border whitespace-nowrap ${a.gradeColor}">
               ${a.grade} 등급 (${a.score}점)
             </span>
-            <span class="text-xs font-bold text-slate-200">AI 통계 적합도 분석 리포트</span>
+            <span class="text-xs sm:text-sm font-bold text-slate-100 whitespace-nowrap">AI 통계 분석 리포트</span>
           </div>
-          <div class="text-[11px] text-slate-400">${pastHistoryText}</div>
+          <div class="text-xs text-slate-300">${pastHistoryText}</div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">총합 구간</div>
-            <div class="text-xs sm:text-sm font-extrabold ${sumOk ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${a.sum}</div>
-            <div class="text-[9px] text-slate-500">권장 100~175</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">총합 구간</div>
+            <div class="text-sm sm:text-sm font-extrabold ${sumOk ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${a.sum}</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">권장 100~175</div>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">AC 복잡도</div>
-            <div class="text-xs sm:text-sm font-extrabold ${acOk ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${a.ac} / 10</div>
-            <div class="text-[9px] text-slate-500">${acOk ? '규칙성 배제 우수' : '단순 간격'}</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">AC 복잡도</div>
+            <div class="text-sm sm:text-sm font-extrabold ${acOk ? 'text-emerald-400' : 'text-amber-400'} mt-0.5">${a.ac} / 10</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">${acOk ? '복잡도 우수' : '단순 간격'}</div>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">홀짝 비율</div>
-            <div class="text-xs sm:text-sm font-extrabold ${oddEvenOk ? 'text-sky-400' : 'text-amber-400'} mt-0.5">${a.oddCount} : ${a.evenCount}</div>
-            <div class="text-[9px] text-slate-500">${oddEvenOk ? '황금 균형' : '편중'}</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">홀짝 비율</div>
+            <div class="text-sm sm:text-sm font-extrabold ${oddEvenOk ? 'text-sky-400' : 'text-amber-400'} mt-0.5">${a.oddCount} : ${a.evenCount}</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">${oddEvenOk ? '황금 균형' : '편중'}</div>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">고저 비율</div>
-            <div class="text-xs sm:text-sm font-extrabold ${lowHighOk ? 'text-purple-400' : 'text-amber-400'} mt-0.5">${a.lowCount} : ${a.highCount}</div>
-            <div class="text-[9px] text-slate-500">저(1-22):고(23-45)</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">고저 비율</div>
+            <div class="text-sm sm:text-sm font-extrabold ${lowHighOk ? 'text-purple-400' : 'text-amber-400'} mt-0.5">${a.lowCount} : ${a.highCount}</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">저(1-22):고</div>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">끝수 합계</div>
-            <div class="text-xs sm:text-sm font-extrabold text-slate-200 mt-0.5">${a.endDigitSum}</div>
-            <div class="text-[9px] text-slate-500">동일끝수 최대 ${a.maxSameEndDigit}개</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">끝수 합계</div>
+            <div class="text-sm sm:text-sm font-extrabold text-slate-100 mt-0.5">${a.endDigitSum}</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">동일끝수 ${a.maxSameEndDigit}개</div>
           </div>
           <div class="bg-slate-800/70 rounded-xl p-2 border border-slate-700/50">
-            <div class="text-[10px] text-slate-400">소수 · 연번</div>
-            <div class="text-xs sm:text-sm font-extrabold text-gold-400 mt-0.5">소수 ${a.primeCount}개</div>
-            <div class="text-[9px] text-slate-500">${a.consecutivePairs > 0 ? `연번 ${a.consecutivePairs}쌍` : '연번 없음'}</div>
+            <div class="text-[11px] text-slate-300 font-medium whitespace-nowrap">소수 · 연번</div>
+            <div class="text-sm sm:text-sm font-extrabold text-gold-400 mt-0.5">소수 ${a.primeCount}개</div>
+            <div class="text-[10px] text-slate-400 whitespace-nowrap">${a.consecutivePairs > 0 ? `연번 ${a.consecutivePairs}쌍` : '연번 없음'}</div>
           </div>
         </div>
       </div>
@@ -938,14 +896,14 @@ function initApp() {
       ).join('');
 
       return `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/60 hover:border-gold-500/40 transition-colors cursor-pointer group" data-set-idx="${idx}">
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-lg bg-slate-700 text-gold-400 font-extrabold text-xs flex items-center justify-center">${gameLabels[idx]}</span>
-            <div class="flex items-center gap-1.5">${ballsHtml}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 hover:border-gold-500/40 transition-colors cursor-pointer group" data-set-idx="${idx}">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-slate-700 text-gold-400 font-extrabold text-xs flex items-center justify-center shrink-0">${gameLabels[idx]}</span>
+            <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">${ballsHtml}</div>
           </div>
           <div class="flex items-center gap-2 ml-auto">
-            <span class="text-[11px] text-slate-400 hidden sm:inline">합 ${a.sum} · AC ${a.ac} · 홀짝 ${a.oddCount}:${a.evenCount}</span>
-            <span class="px-2 py-0.5 rounded text-[11px] font-extrabold border ${a.gradeColor}">${a.grade} (${a.score})</span>
+            <span class="text-xs text-slate-300 hidden sm:inline whitespace-nowrap">합 ${a.sum} · AC ${a.ac} · 홀짝 ${a.oddCount}:${a.evenCount}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-extrabold border whitespace-nowrap ${a.gradeColor}">${a.grade} (${a.score})</span>
           </div>
         </div>
       `;
@@ -953,15 +911,14 @@ function initApp() {
 
     els.setResultContainer.innerHTML = `
       <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-extrabold text-gold-400 uppercase tracking-wider flex items-center gap-1.5">
+        <span class="text-xs sm:text-xs font-extrabold text-gold-400 uppercase tracking-wider flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">layers</span>
-          5게임 풀세트 시뮬레이션 결과 (클릭 시 상단 상세 리포트 전환)
+          <span>5게임 풀세트 결과 (터치 시 상단 상세 리포트 확인)</span>
         </span>
       </div>
       <div class="space-y-2">${rowsHtml}</div>
     `;
 
-    // Clicking any of the 5 rows updates the top report card & balls
     els.setResultContainer.querySelectorAll('[data-set-idx]').forEach(row => {
       row.addEventListener('click', () => {
         const idx = parseInt(row.dataset.setIdx, 10);
@@ -975,7 +932,7 @@ function initApp() {
   }
 
   // =========================================================================
-  // 6. REAL LOTTO PAPER SLIP MODAL (오프라인 복권방 마킹 용지)
+  // 6. REAL LOTTO PAPER SLIP MODAL
   // =========================================================================
   function openPaperSlipModal(setsToRender) {
     if (!els.slipModal || !els.slipGamesContainer) return;
@@ -999,22 +956,22 @@ function initApp() {
       }
 
       columnsHtml += `
-        <div class="lotto-slip-card rounded-xl overflow-hidden min-w-[140px] flex-1">
-          <div class="lotto-slip-header px-3 py-1.5 flex items-center justify-between text-xs font-extrabold">
+        <div class="lotto-slip-card rounded-xl overflow-hidden min-w-[145px] flex-1">
+          <div class="lotto-slip-header px-3 py-1.5 flex items-center justify-between text-xs font-extrabold whitespace-nowrap">
             <span>${gameLabels[g]} 게임</span>
             <span>${setObj ? `${setObj.grade} (${setObj.score}점)` : '미지정'}</span>
           </div>
           <div class="p-2 grid grid-cols-7 gap-1 bg-[#fffdf9]">
             ${cellsHtml}
           </div>
-          <div class="px-2.5 py-1.5 bg-rose-50 border-t border-rose-200 text-[11px] font-bold text-rose-900 text-center">
+          <div class="px-2.5 py-1.5 bg-rose-50 border-t border-rose-200 text-xs font-bold text-rose-900 text-center whitespace-nowrap">
             ${setObj ? setObj.nums.join(' · ') : '-'}
           </div>
         </div>
       `;
     }
 
-    els.slipGamesContainer.innerHTML = `<div class="flex gap-3 min-w-[740px]">${columnsHtml}</div>`;
+    els.slipGamesContainer.innerHTML = `<div class="flex gap-3 min-w-[760px]">${columnsHtml}</div>`;
     els.slipModal.classList.remove('hidden');
     els.slipModal.classList.add('flex');
   }
@@ -1043,7 +1000,6 @@ function initApp() {
 
     state.history.unshift(item);
 
-    // Keep all favorites + up to 50 non-favorites
     const favs = state.history.filter(x => x.favorite);
     const nonFavs = state.history.filter(x => !x.favorite).slice(0, 50);
     state.history = [...state.history].filter(x => favs.includes(x) || nonFavs.includes(x));
@@ -1065,7 +1021,6 @@ function initApp() {
         state.history = JSON.parse(v2);
         return;
       }
-      // Migrate legacy v1 history if present
       const v1 = localStorage.getItem('lotto_premium_history');
       if (v1) {
         const parsed = JSON.parse(v1);
@@ -1102,9 +1057,9 @@ function initApp() {
 
     if (filtered.length === 0) {
       els.historyList.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-full text-slate-500 gap-2 opacity-60 min-h-[200px]">
+        <div class="flex flex-col items-center justify-center h-full text-slate-400 gap-2 opacity-70 min-h-[200px]">
           <span class="material-symbols-outlined text-3xl">${state.historyTab === 'fav' ? 'star' : 'inbox'}</span>
-          <span class="text-xs">${state.historyTab === 'fav' ? '보관함에 찜한 번호가 없습니다' : '저장된 추출 기록이 없습니다'}</span>
+          <span class="text-sm">${state.historyTab === 'fav' ? '보관함에 찜한 번호가 없습니다' : '저장된 추출 기록이 없습니다'}</span>
         </div>
       `;
       return;
@@ -1113,32 +1068,32 @@ function initApp() {
     els.historyList.innerHTML = '';
     filtered.forEach(item => {
       const div = document.createElement('div');
-      div.className = `bg-slate-800/50 p-3 rounded-xl border ${item.favorite ? 'border-gold-500/50 bg-gold-500/5' : 'border-slate-700/50'} transition-all hover:border-slate-600`;
+      div.className = `bg-slate-800/50 p-3.5 rounded-xl border ${item.favorite ? 'border-gold-500/50 bg-gold-500/5' : 'border-slate-700/50'} transition-all hover:border-slate-600`;
 
       const balls = item.nums.map(n =>
-        `<span class="lotto-ball-static ${getBallColorClass(n)} w-7 h-7 text-xs">${n}</span>`
+        `<span class="lotto-ball-static ${getBallColorClass(n)} w-8 h-8 text-xs sm:text-xs">${n}</span>`
       ).join('');
 
       div.innerHTML = `
-        <div class="flex justify-between items-center mb-2">
+        <div class="flex justify-between items-center mb-2.5 gap-1">
           <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30">${item.grade || 'A'} (${item.score || 88}점)</span>
-            <span class="text-[10px] text-slate-400">합 ${item.sum || '-'} · AC ${item.ac ?? '-'}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 border border-gold-500/30 whitespace-nowrap">${item.grade || 'A'} (${item.score || 88}점)</span>
+            <span class="text-xs text-slate-300 whitespace-nowrap">합 ${item.sum || '-'} · AC ${item.ac ?? '-'}</span>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] text-slate-500 font-mono mr-1">${item.date}</span>
-            <button type="button" class="fav-btn p-1 rounded hover:bg-slate-700 ${item.favorite ? 'text-gold-400' : 'text-slate-500 hover:text-gold-400'}" title="보관함 즐겨찾기">
-              <span class="material-symbols-outlined text-sm">${item.favorite ? 'star' : 'star_outline'}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-xs text-slate-400 font-mono mr-0.5">${item.date}</span>
+            <button type="button" class="fav-btn p-1.5 rounded hover:bg-slate-700 ${item.favorite ? 'text-gold-400' : 'text-slate-400 hover:text-gold-400'}" title="보관함 즐겨찾기">
+              <span class="material-symbols-outlined text-base">${item.favorite ? 'star' : 'star_outline'}</span>
             </button>
-            <button type="button" class="slip-one-btn p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400" title="마킹 용지로 보기">
-              <span class="material-symbols-outlined text-sm">receipt_long</span>
+            <button type="button" class="slip-one-btn p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-rose-400" title="마킹 용지로 보기">
+              <span class="material-symbols-outlined text-base">receipt_long</span>
             </button>
-            <button type="button" class="copy-btn p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white" title="번호 복사">
-              <span class="material-symbols-outlined text-sm">content_copy</span>
+            <button type="button" class="copy-btn p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white" title="번호 복사">
+              <span class="material-symbols-outlined text-base">content_copy</span>
             </button>
           </div>
         </div>
-        <div class="flex justify-between gap-1 px-1">${balls}</div>
+        <div class="flex justify-between gap-1 px-0.5">${balls}</div>
       `;
 
       div.querySelector('.fav-btn').addEventListener('click', () => {
@@ -1171,7 +1126,6 @@ function initApp() {
   // =========================================================================
   // 8. EVENT LISTENERS WIRING
   // =========================================================================
-  // Stats Drawer Toggle
   [els.toggleStatsDrawer, els.toggleStatsDrawerPc].forEach(btn => {
     if (btn) {
       btn.addEventListener('click', () => {
@@ -1180,7 +1134,6 @@ function initApp() {
     }
   });
 
-  // Quick Apply inside Trend Drawer
   document.querySelectorAll('[data-quick-apply]').forEach(btn => {
     btn.addEventListener('click', () => {
       const type = btn.dataset.quickApply;
@@ -1205,7 +1158,6 @@ function initApp() {
     });
   });
 
-  // Strategy Tabs
   if (els.strategyTabs) {
     els.strategyTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-strategy]');
@@ -1213,7 +1165,6 @@ function initApp() {
     });
   }
 
-  // Game Count Tabs
   if (els.countTabs) {
     els.countTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-count]');
@@ -1221,7 +1172,6 @@ function initApp() {
     });
   }
 
-  // Main Generate & Slip Buttons
   if (els.generateBtn) els.generateBtn.addEventListener('click', runGenerator);
   if (els.openSlipBtn) els.openSlipBtn.addEventListener('click', () => openPaperSlipModal(state.lastGeneratedSets));
   if (els.closeSlipModal) els.closeSlipModal.addEventListener('click', closePaperSlipModal);
@@ -1243,7 +1193,6 @@ function initApp() {
     });
   }
 
-  // Filter Checkboxes
   if (els.applyGoldenAll) {
     els.applyGoldenAll.addEventListener('click', () => {
       setStrategy('golden');
@@ -1271,7 +1220,6 @@ function initApp() {
     }
   });
 
-  // Brush Mode & Number Grid
   if (els.brushInclude) els.brushInclude.addEventListener('click', () => setBrushMode('include'));
   if (els.brushExclude) els.brushExclude.addEventListener('click', () => setBrushMode('exclude'));
   if (els.resetSelector) {
@@ -1290,7 +1238,6 @@ function initApp() {
     });
   }
 
-  // Helper Toolbar Buttons
   document.querySelectorAll('[data-helper]').forEach(btn => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.helper;
@@ -1330,27 +1277,26 @@ function initApp() {
       } else if (action === 'toggle-badges') {
         state.showGridBadges = !state.showGridBadges;
         if (els.btnToggleBadges) {
-          els.btnToggleBadges.textContent = state.showGridBadges ? '번호판에 핫/이월 표시 ON' : '번호판에 핫/이월 표시 OFF';
+          els.btnToggleBadges.textContent = state.showGridBadges ? '핫/이월 뱃지 표시 ON' : '핫/이월 뱃지 표시 OFF';
         }
         renderNumberGrid();
       }
     });
   });
 
-  // History Tabs & Clear
   if (els.tabHistoryAll) {
     els.tabHistoryAll.addEventListener('click', () => {
       state.historyTab = 'all';
-      els.tabHistoryAll.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-white transition-all';
-      els.tabHistoryFav.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1';
+      els.tabHistoryAll.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap text-center';
+      els.tabHistoryFav.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1 whitespace-nowrap';
       renderHistory();
     });
   }
   if (els.tabHistoryFav) {
     els.tabHistoryFav.addEventListener('click', () => {
       state.historyTab = 'fav';
-      els.tabHistoryFav.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-gold-500 text-white transition-all flex items-center gap-1';
-      els.tabHistoryAll.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+      els.tabHistoryFav.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gold-500 text-white transition-all flex items-center justify-center gap-1 whitespace-nowrap';
+      els.tabHistoryAll.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all whitespace-nowrap text-center';
       renderHistory();
     });
   }
@@ -1371,13 +1317,11 @@ function initApp() {
     });
   }
 
-  // Initialize Everything
   loadHistory();
   renderHistory();
   renderNumberGrid();
   syncHistoricalData();
 
-  // AdSense Init
   try {
     const slots = document.querySelectorAll('.adsbygoogle');
     slots.forEach(() => { (window.adsbygoogle = window.adsbygoogle || []).push({}); });
