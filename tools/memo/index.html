@@ -1,49 +1,124 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>임시 메모장 - dozinavi.com</title>
-  <meta name="description" content="브라우저에 자동 저장되는 간단한 메모장입니다." />
+  <meta name="description" content="브라우저에 자동 저장되고 PC·모바일에서 파일로도 내려받을 수 있는 웹 메모장입니다." />
   <meta property="og:title" content="임시 메모장 - dozinavi.com" />
-  <meta property="og:description" content="브라우저 저장소에 자동 저장되며 최대 20개의 메모를 보관합니다." />
+  <meta property="og:description" content="자동 임시저장, 최대 50개 보관, 파일 저장/불러오기, 다크 모드를 지원하는 웹 메모장입니다." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://tools.dozinavi.com/memo" />
   <meta property="og:image" content="https://tools.dozinavi.com/og-memo.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="style.css" />
   <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
 </head>
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
-
-  <div class="container">
-    <h1>📝 임시 메모장</h1>
-
-    <textarea id="memoArea" placeholder="메모를 입력하세요..."></textarea>
-
-    <div class="button-group">
-      <button id="saveBtn">저장</button>
-      <button id="clearBtn">초기화</button>
+  <header class="top-bar">
+    <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+    <div class="header-controls">
+      <button type="button" id="fontToggleBtn" class="btn-icon" title="고딕 / 고정폭 글꼴 전환" aria-label="글꼴 전환">고딕</button>
+      <div class="font-size-group" role="group" aria-label="글자 크기 조절">
+        <button type="button" class="btn-size" data-size="14" title="작게 (14px)">가</button>
+        <button type="button" class="btn-size active" data-size="16" title="보통 (16px)">가</button>
+        <button type="button" class="btn-size" data-size="18" title="크게 (18px)">가</button>
+        <button type="button" class="btn-size" data-size="20" title="매우 크게 (20px)">가</button>
+      </div>
+      <button type="button" id="themeToggleBtn" class="btn-icon" title="다크 모드 전환" aria-label="테마 전환">🌙 다크</button>
     </div>
+  </header>
 
-    <div class="notice">
-      ⚠️ 이 메모장은 <strong>브라우저 저장소(localStorage)</strong>에 자동 저장됩니다.<br />
-      캐시 삭제 또는 브라우저 설정 초기화 시 메모가 <strong>영구 삭제</strong>됩니다.
-    </div>
+  <main class="container">
+    <section class="editor-panel" aria-label="메모 작성 영역">
+      <div class="panel-header">
+        <div class="title-wrap">
+          <h1>📝 임시 메모장</h1>
+          <span id="draftStatus" class="status-badge">자동 저장 대기</span>
+        </div>
+        <div id="editModeBanner" class="edit-mode-banner" hidden>
+          <span id="editModeText">수정 중</span>
+          <button type="button" id="cancelEditBtn" class="btn-link">새 메모로 전환</button>
+        </div>
+      </div>
 
-    <div class="info-text">🕒 마지막 저장: <span id="lastSaved">없음</span></div>
+      <div class="file-row">
+        <label for="fileNameInput" class="sr-only">다운로드 파일명</label>
+        <input
+          type="text"
+          id="fileNameInput"
+          class="text-input"
+          placeholder="파일명 (비워두면 날짜·시간으로 자동 저장)"
+          autocomplete="off"
+        />
+        <span class="file-ext">.txt</span>
+      </div>
 
-    <h2>📒 저장된 메모</h2>
-    <ul id="memoList"></ul>
-  </div>
+      <textarea
+        id="memoArea"
+        placeholder="메모를 입력하세요...&#10;&#10;• 입력 중인 내용은 브라우저에 자동으로 임시 저장됩니다.&#10;• 단축키: Ctrl+S (브라우저 저장) / Ctrl+Shift+S (.txt 파일 저장)"
+        spellcheck="false"
+      ></textarea>
+
+      <div class="editor-meta">
+        <div id="charStats" class="stats-text">0자 (공백 제외 0자) · 0단어 · 1줄</div>
+        <div class="last-saved-text">🕒 마지막 저장: <span id="lastSaved">없음</span></div>
+      </div>
+
+      <div class="button-group">
+        <button type="button" id="saveBtn" class="btn btn-primary">저장</button>
+        <button type="button" id="saveNewBtn" class="btn btn-secondary" hidden>새 메모로 저장</button>
+        <button type="button" id="downloadBtn" class="btn btn-accent">파일로 저장 (.txt)</button>
+        <button type="button" id="openFileBtn" class="btn btn-outline">파일 불러오기</button>
+        <button type="button" id="copyCurrentBtn" class="btn btn-outline">복사</button>
+        <button type="button" id="clearBtn" class="btn btn-danger-outline">입력창 비우기</button>
+      </div>
+      <input type="file" id="openFileInput" accept=".txt,.md,.log,.csv,text/plain" hidden />
+
+      <div class="notice">
+        ⚠️ 작성 중인 내용과 저장된 메모는 <strong>브라우저 저장소(localStorage)</strong>에만 보관됩니다.
+        캐시 삭제나 브라우저 초기화 시 삭제될 수 있으니 중요한 메모는 <strong>파일로 저장(.txt)</strong> 또는 <strong>전체 백업(.json)</strong>을 이용해 주세요.
+      </div>
+    </section>
+
+    <aside class="sidebar-panel" aria-label="저장된 메모 목록">
+      <div class="sidebar-header">
+        <h2>📒 저장된 메모</h2>
+        <span id="memoCount" class="count-badge">0 / 50개</span>
+      </div>
+
+      <div class="search-row">
+        <label for="searchInput" class="sr-only">메모 검색</label>
+        <input
+          type="search"
+          id="searchInput"
+          class="text-input"
+          placeholder="저장된 메모 검색..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" id="backupBtn" class="btn btn-sm btn-outline">전체 백업 (.json)</button>
+        <button type="button" id="restoreBtn" class="btn btn-sm btn-outline">백업 복원</button>
+        <button type="button" id="deleteAllBtn" class="btn btn-sm btn-danger-outline">전체 삭제</button>
+      </div>
+      <input type="file" id="restoreInput" accept=".json,application/json" hidden />
+
+      <ul id="memoList" class="memo-list"></ul>
+      <div id="emptyState" class="empty-state" hidden>저장된 메모가 없습니다.</div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
