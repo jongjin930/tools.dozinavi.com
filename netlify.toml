@@ -13,6 +13,6 @@
     Cache-Control = "public, max-age=3600"
 
 [[headers]]
-  for = "/org-contacts/centers.json"
+  for = "/org-contacts/data/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"

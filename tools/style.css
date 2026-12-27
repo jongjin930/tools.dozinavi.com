@@ -504,29 +504,24 @@
 }
 
 /* Category Pastel Icon Tokens */
-.cat-content {
-  background: var(--cat-content-bg);
-  color: var(--cat-content-fg);
+.cat-payroll {
+  background: var(--cat-payroll-bg);
+  color: var(--cat-payroll-fg);
 }
 
-.cat-storage {
-  background: var(--cat-storage-bg);
-  color: var(--cat-storage-fg);
+.cat-welfare {
+  background: var(--cat-welfare-bg);
+  color: var(--cat-welfare-fg);
 }
 
-.cat-calc {
-  background: var(--cat-calc-bg);
-  color: var(--cat-calc-fg);
+.cat-tax {
+  background: var(--cat-tax-bg);
+  color: var(--cat-tax-fg);
 }
 
-.cat-aid {
-  background: var(--cat-aid-bg);
-  color: var(--cat-aid-fg);
-}
-
-.cat-fun {
-  background: var(--cat-fun-bg);
-  color: var(--cat-fun-fg);
+.cat-utility {
+  background: var(--cat-utility-bg);
+  color: var(--cat-utility-fg);
 }
 
 .tool-body {

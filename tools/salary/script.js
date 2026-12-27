@@ -102,8 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const taxable = Math.max(0, monthlyGross - nonTax);
 
-    // 2027년 4대보험 근로자 요율
-    const pensionBase = taxable > 0 ? Math.min(Math.max(taxable, 390000), 6370000) : 0;
+    // 2027년 4대보험 근로자 요율 (국민연금 상·하한: 2026.07~2027.06 적용 41만~659만원)
+    const pensionBase = taxable > 0 ? Math.min(Math.max(taxable, 410000), 6590000) : 0;
     const pension = chkPension.checked ? Math.floor((pensionBase * 0.05) / 10) * 10 : 0;
     const health = chkHealth.checked ? Math.floor((taxable * 0.03595) / 10) * 10 : 0;
     const care = chkCare.checked ? Math.floor((health * 0.139) / 10) * 10 : 0;

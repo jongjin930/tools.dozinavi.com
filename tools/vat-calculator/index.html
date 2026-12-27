@@ -6,10 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>부가세(VAT) 계산기 | Dozinavi</title>
   <meta name="description" content="공급가액 또는 부가세 포함 합계금액을 입력하면 부가가치세(VAT 10%)와 세금계산서 발행 금액을 즉시 계산합니다." />
+  <link rel="canonical" href="https://tools.dozinavi.com/vat-calculator/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="부가세(VAT) 계산기 | Dozinavi" />
   <meta property="og:description" content="공급가액과 부가세(10%)를 원클릭으로 분리·합산 계산하세요." />
   <meta property="og:url" content="https://tools.dozinavi.com/vat-calculator/" />
+  <meta property="og:image" content="https://tools.dozinavi.com/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://tools.dozinavi.com/og-image.jpg" />
 
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
@@ -28,6 +32,54 @@
   <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
   <script src="../common/layout.js"></script>
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "부가세(VAT) 계산기",
+  "url": "https://tools.dozinavi.com/vat-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "부가세 포함 100만 원일 때 공급가액과 부가세는 얼마인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "1,000,000 ÷ 1.1을 반올림한 909,091원이 공급가액이며, 나머지 90,909원이 부가가치세(10%)입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "간이과세자도 부가세 10%를 동일하게 적용하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "간이과세자는 업종별 부가가치율에 따라 실제 납부세액이 다르게 계산되므로, 본 계산기는 일반과세자 세금계산서(10%) 기준으로 활용해 주세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "면세 품목에는 부가세가 붙지 않나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 미가공 식료품, 도서, 의료·교육 용역 등 부가가치세 면세 품목은 공급가액에 별도 부가세가 부과되지 않습니다."
+      }
+    }
+  ]
+}
+  </script>
 </head>
 
 <body>
@@ -87,6 +139,28 @@
       <strong>계산 기준</strong>: 합계금액에서 부가세를 역산할 때는 국세청 세금계산서 기준에 따라 <code>공급가액 = 반올림(합계금액 ÷ 1.1)</code>, <code>부가세 = 합계금액 − 공급가액</code>으로 산출합니다.
     </div>
   </main>
+  <!-- SEO Guide & FAQ (Rendered below bottom ad) -->
+  <section class="dn-seo-section wide" aria-label="도구 안내 및 자주 묻는 질문">
+    <div class="dn-seo-card">
+      <h2>부가가치세(VAT 10%) 계산 공식 및 세금계산서 기준</h2>
+      <p class="dn-seo-body">부가세 계산기는 공급가액(부가세 별도)에서 10% 부가가치세를 더해 합계금액을 구하거나, 부가세가 포함된 합계금액에서 공급가액과 부가세를 정확히 분리하는 도구입니다. 국세청 전자세금계산서 발행 기준에 따라 합계금액 역산 시 공급가액은 합계금액 ÷ 1.1의 원 단위 반올림 값을 사용하고, 부가세는 합계금액에서 공급가액을 뺀 차액으로 산출해 1원 오차 없이 합계가 일치하도록 설계했습니다. 견적서 작성, 세금계산서 발행, 법인카드 영수증 정산에 간편하게 활용할 수 있습니다.</p>
+      <h3>자주 묻는 질문 (FAQ)</h3>
+      <div class="dn-faq-list">
+        <details class="dn-faq-item">
+          <summary>부가세 포함 100만 원일 때 공급가액과 부가세는 얼마인가요?</summary>
+          <p class="dn-faq-answer">1,000,000 ÷ 1.1을 반올림한 909,091원이 공급가액이며, 나머지 90,909원이 부가가치세(10%)입니다.</p>
+        </details>
+        <details class="dn-faq-item">
+          <summary>간이과세자도 부가세 10%를 동일하게 적용하나요?</summary>
+          <p class="dn-faq-answer">간이과세자는 업종별 부가가치율에 따라 실제 납부세액이 다르게 계산되므로, 본 계산기는 일반과세자 세금계산서(10%) 기준으로 활용해 주세요.</p>
+        </details>
+        <details class="dn-faq-item">
+          <summary>면세 품목에는 부가세가 붙지 않나요?</summary>
+          <p class="dn-faq-answer">네. 미가공 식료품, 도서, 의료·교육 용역 등 부가가치세 면세 품목은 공급가액에 별도 부가세가 부과되지 않습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>

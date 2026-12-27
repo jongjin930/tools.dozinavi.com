@@ -39,17 +39,15 @@
   --dn-info: #2563eb;
   --dn-info-soft: #eff6ff;
 
-  /* Category Pastel Palettes */
-  --cat-content-bg: #fff1f2;
-  --cat-content-fg: #e11d48;
-  --cat-storage-bg: #ecfdf5;
-  --cat-storage-fg: #059669;
-  --cat-calc-bg: #eef2ff;
-  --cat-calc-fg: #4f46e5;
-  --cat-aid-bg: #eff6ff;
-  --cat-aid-fg: #2563eb;
-  --cat-fun-bg: #fffbeb;
-  --cat-fun-fg: #d97706;
+  /* Category Pastel Palettes (4 Core Categories) */
+  --cat-payroll-bg: #eef2ff;
+  --cat-payroll-fg: #4f46e5;
+  --cat-welfare-bg: #eff6ff;
+  --cat-welfare-fg: #2563eb;
+  --cat-tax-bg: #ecfdf5;
+  --cat-tax-fg: #059669;
+  --cat-utility-bg: #fff7ed;
+  --cat-utility-fg: #ea580c;
 
   /* Radii & Sizing */
   --dn-radius-sm: 8px;
@@ -95,16 +93,14 @@ html.dark {
   --dn-info: #60a5fa;
   --dn-info-soft: rgba(59, 130, 246, 0.15);
 
-  --cat-content-bg: rgba(244, 63, 94, 0.16);
-  --cat-content-fg: #fb7185;
-  --cat-storage-bg: rgba(16, 185, 129, 0.16);
-  --cat-storage-fg: #34d399;
-  --cat-calc-bg: rgba(99, 102, 241, 0.18);
-  --cat-calc-fg: #a5b4fc;
-  --cat-aid-bg: rgba(59, 130, 246, 0.16);
-  --cat-aid-fg: #60a5fa;
-  --cat-fun-bg: rgba(245, 158, 11, 0.16);
-  --cat-fun-fg: #fbbf24;
+  --cat-payroll-bg: rgba(99, 102, 241, 0.18);
+  --cat-payroll-fg: #a5b4fc;
+  --cat-welfare-bg: rgba(59, 130, 246, 0.16);
+  --cat-welfare-fg: #60a5fa;
+  --cat-tax-bg: rgba(16, 185, 129, 0.16);
+  --cat-tax-fg: #34d399;
+  --cat-utility-bg: rgba(249, 115, 22, 0.16);
+  --cat-utility-fg: #fb923c;
 }
 
 /* --- Base Reset --- */
@@ -1232,6 +1228,113 @@ textarea {
   color: var(--dn-primary);
   background: var(--dn-primary-soft);
 }
+
+/* ==========================================================================
+   SEO Guide & FAQ Section (Placed below bottom ad, Phase 4)
+   ========================================================================== */
+.dn-seo-section {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 44px;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .dn-seo-section {
+    padding: 0 24px;
+  }
+}
+
+.dn-seo-section.wide {
+  max-width: 1160px;
+}
+
+.dn-seo-card {
+  background: var(--dn-surface);
+  border: 1px solid var(--dn-border);
+  border-radius: var(--dn-radius-lg);
+  padding: 22px 20px;
+  box-shadow: var(--dn-shadow-xs);
+}
+
+@media (min-width: 768px) {
+  .dn-seo-card {
+    padding: 26px 28px;
+  }
+}
+
+.dn-seo-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--dn-text);
+}
+
+.dn-seo-card h3 {
+  margin: 20px 0 10px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--dn-text);
+}
+
+.dn-seo-body {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--dn-text-secondary);
+  line-height: 1.7;
+}
+
+.dn-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dn-faq-item {
+  border: 1px solid var(--dn-border);
+  border-radius: var(--dn-radius-md);
+  background: var(--dn-surface-subtle);
+  overflow: hidden;
+}
+
+.dn-faq-item summary {
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--dn-text);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dn-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.dn-faq-item summary::after {
+  content: '+';
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--dn-text-muted);
+  flex-shrink: 0;
+}
+
+.dn-faq-item[open] summary::after {
+  content: '−';
+  color: var(--dn-primary);
+}
+
+.dn-faq-answer {
+  padding: 0 14px 14px;
+  font-size: 0.875rem;
+  color: var(--dn-text-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
 
 
 

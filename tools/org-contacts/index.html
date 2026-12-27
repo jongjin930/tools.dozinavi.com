@@ -5,11 +5,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>전국 관공서 전화번호 조회 | Dozinavi</title>
-  <meta name="description" content="전국 주민센터, 행정복지센터, 시청, 구청, 교육청 등 공공기관 전화번호와 도로명주소를 빠르게 검색하고 바로 전화하거나 복사하세요." />
+  <meta name="description" content="전국 주민센터, 행정복지센터, 시청, 구청, 교육청 등 공공기관 전화번호와 도로명주소를 지역별로 빠르게 검색하고 바로 전화하거나 복사하세요." />
+  <link rel="canonical" href="https://tools.dozinavi.com/org-contacts/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="전국 관공서 전화번호 조회 | Dozinavi" />
-  <meta property="og:description" content="공공기관명·주소·전화번호로 전국 관공서를 즉시 검색하고 원터치 전화걸기·복사하세요." />
+  <meta property="og:description" content="지역별 공공기관명·주소·전화번호를 빠르게 검색하고 바로 전화·복사할 수 있습니다." />
   <meta property="og:url" content="https://tools.dozinavi.com/org-contacts/" />
+  <meta property="og:image" content="https://tools.dozinavi.com/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://tools.dozinavi.com/og-image.jpg" />
 
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
@@ -28,32 +32,89 @@
   <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
   <script src="../common/layout.js"></script>
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "전국 관공서 전화번호 조회",
+  "url": "https://tools.dozinavi.com/org-contacts/",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "All",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "띄어쓰기를 정확히 맞춰서 검색해야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. \"역삼동 주민센터\"나 \"역삼동주민센터\"처럼 띄어쓰기 여부에 관계없이 기관명·주소·전화번호로 모두 검색됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "원하는 기관이 검색되지 않을 때는 어떻게 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "상단 지역(시·도) 선택이 해당 기관의 소재지와 일치하는지 먼저 확인하고, 동 이름이나 구 이름처럼 짧은 키워드로 검색해 보세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "복지 신청이나 민원 상담은 어디로 전화하면 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "주민등록상 거주지 관할 행정복지센터(주민센터)로 문의하시거나, 일반 복지 상담은 국번 없이 129(보건복지상담센터)로 연락하시면 됩니다."
+      }
+    }
+  ]
+}
+  </script>
 </head>
 
 <body>
   <main class="dn-tool-main wide">
     <section class="dn-tool-hero">
       <h1>전국 관공서 전화번호 조회</h1>
-      <p>주민센터, 행정복지센터, 시·군·구청, 교육청 등 전국 공공기관 연락처와 주소를 띄어쓰기 없이도 빠르게 검색합니다.</p>
+      <p>시·도를 선택하면 해당 지역 데이터만 가볍게 불러와 주민센터·시청·구청·교육청 연락처를 즉시 검색합니다.</p>
     </section>
 
     <section class="dn-card">
-      <div class="oc-search-wrap">
-        <span class="material-symbols-outlined oc-search-icon" aria-hidden="true">search</span>
-        <input type="search" id="searchInput" class="dn-input oc-search-input"
-          placeholder="기관명, 동 이름, 주소, 전화번호 검색 (예: 역삼동 주민센터, 수원시청)" autocomplete="off" disabled />
-        <button type="button" id="clearSearchBtn" class="oc-clear-btn" hidden aria-label="검색어 지우기">
-          <span class="material-symbols-outlined">close</span>
-        </button>
+      <div class="oc-controls-grid">
+        <div class="oc-region-wrap">
+          <label for="regionSelect" class="sr-only">지역(시·도) 선택</label>
+          <select id="regionSelect" class="dn-select" aria-label="지역(시·도) 선택">
+            <option value="">지역 목록 불러오는 중...</option>
+          </select>
+        </div>
+
+        <div class="oc-search-wrap">
+          <span class="material-symbols-outlined oc-search-icon" aria-hidden="true">search</span>
+          <input type="search" id="searchInput" class="dn-input oc-search-input"
+            placeholder="기관명, 동 이름, 주소, 전화번호 검색 (예: 역삼동, 강남구청, 교육청)" autocomplete="off" disabled />
+          <button type="button" id="clearSearchBtn" class="oc-clear-btn" hidden aria-label="검색어 지우기">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
       </div>
 
       <div class="oc-quick-row">
-        <span id="statusBadge" class="oc-status">공공기관 데이터 불러오는 중...</span>
+        <span id="statusBadge" class="oc-status">지역 목록 불러오는 중...</span>
         <div class="dn-quick-btns oc-samples">
-          <button type="button" class="dn-quick-btn" data-sample="역삼">역삼</button>
-          <button type="button" class="dn-quick-btn" data-sample="강남구청">강남구청</button>
-          <button type="button" class="dn-quick-btn" data-sample="수원시 교육청">수원시 교육청</button>
+          <button type="button" class="dn-quick-btn" data-sample="주민센터">주민센터</button>
           <button type="button" class="dn-quick-btn" data-sample="행정복지센터">행정복지센터</button>
+          <button type="button" class="dn-quick-btn" data-sample="구청">구청</button>
+          <button type="button" class="dn-quick-btn" data-sample="교육청">교육청</button>
         </div>
       </div>
 
@@ -78,7 +139,7 @@
       <div id="cardList" class="oc-mobile-view" hidden></div>
 
       <div id="emptyMsg" class="oc-empty">
-        검색어를 입력하면 전국 공공기관 전화번호와 주소가 즉시 표시됩니다.
+        지역을 선택한 뒤 기관명, 동 이름, 전화번호 등을 입력해 검색하세요.
       </div>
 
       <div id="moreWrap" class="oc-more" hidden>
@@ -86,6 +147,28 @@
       </div>
     </section>
   </main>
+  <!-- SEO Guide & FAQ (Rendered below bottom ad) -->
+  <section class="dn-seo-section wide" aria-label="도구 안내 및 자주 묻는 질문">
+    <div class="dn-seo-card">
+      <h2>전국 관공서·주민센터 전화번호 검색 안내</h2>
+      <p class="dn-seo-body">전국 관공서 전화번호 조회 도구는 서울특별시, 경기도, 부산광역시 등 전국 17개 광역시·도의 주민센터(행정복지센터), 시·군·구청, 교육청, 검찰·경찰 등 11,800여 개 공공기관의 대표 전화번호와 도로명주소를 빠르게 검색할 수 있는 서비스입니다. 지역을 선택하면 해당 시·도의 경량 데이터만 불러와 모바일 환경에서도 지연 없이 검색되며, 띄어쓰기 없이 입력해도 정확히 찾아줍니다. 모바일에서는 검색 결과 카드의 전화번호를 눌러 바로 전화를 걸거나 원클릭으로 번호를 복사할 수 있습니다.</p>
+      <h3>자주 묻는 질문 (FAQ)</h3>
+      <div class="dn-faq-list">
+        <details class="dn-faq-item">
+          <summary>띄어쓰기를 정확히 맞춰서 검색해야 하나요?</summary>
+          <p class="dn-faq-answer">아니요. &quot;역삼동 주민센터&quot;나 &quot;역삼동주민센터&quot;처럼 띄어쓰기 여부에 관계없이 기관명·주소·전화번호로 모두 검색됩니다.</p>
+        </details>
+        <details class="dn-faq-item">
+          <summary>원하는 기관이 검색되지 않을 때는 어떻게 하나요?</summary>
+          <p class="dn-faq-answer">상단 지역(시·도) 선택이 해당 기관의 소재지와 일치하는지 먼저 확인하고, 동 이름이나 구 이름처럼 짧은 키워드로 검색해 보세요.</p>
+        </details>
+        <details class="dn-faq-item">
+          <summary>복지 신청이나 민원 상담은 어디로 전화하면 되나요?</summary>
+          <p class="dn-faq-answer">주민등록상 거주지 관할 행정복지센터(주민센터)로 문의하시거나, 일반 복지 상담은 국번 없이 129(보건복지상담센터)로 연락하시면 됩니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>

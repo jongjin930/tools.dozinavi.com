@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.Dozinavi.mountToolChrome('org-contacts');
 
   const PAGE_SIZE = 30;
+  const regionSelect = document.getElementById('regionSelect');
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const statusBadge = document.getElementById('statusBadge');
@@ -13,6 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const moreWrap = document.getElementById('moreWrap');
   const loadMoreBtn = document.getElementById('loadMoreBtn');
 
+  const regionCache = new Map();
+  let regionMetaList = [];
+  let activeRegionId = '';
   let records = [];
   let filtered = [];
   let renderedCount = 0;
@@ -37,33 +41,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Load centers.json once and pre-index normalized search string
-  fetch('centers.json')
-    .then((res) => res.json())
-    .then((data) => {
-      records = data
-        .filter((r) => r['최하위기관명'])
-        .map((r) => {
-          const name = r['최하위기관명'] || '';
-          const cat = r['기관유형별분류'] || '';
-          const phone = r['대표전화번호'] || '';
-          const addr = r['도로명주소'] || '';
-          const joined = `${name} ${cat} ${phone} ${addr}`.toLowerCase();
-          return {
-            name,
-            cat,
-            phone,
-            addr,
-            searchRaw: joined,
-            searchCompact: joined.replace(/\s+/g, ''),
-          };
-        });
+  async function loadRegion(regionId) {
+    if (!regionId) return;
+    activeRegionId = regionId;
+    const meta = regionMetaList.find((r) => r.id === regionId);
+    const label = meta ? meta.name : regionId;
 
+    if (regionCache.has(regionId)) {
+      records = regionCache.get(regionId);
       searchInput.disabled = false;
-      statusBadge.textContent = `전국 ${records.length.toLocaleString('ko-KR')}개 기관 로드 완료`;
+      statusBadge.textContent = `${label} ${records.length.toLocaleString('ko-KR')}개 기관 로드 완료`;
+      runSearch();
+      return;
+    }
+
+    searchInput.disabled = true;
+    statusBadge.textContent = `${label} 데이터 불러오는 중...`;
+
+    try {
+      const res = await fetch(`data/${regionId}.json`);
+      if (!res.ok) throw new Error('fetch failed');
+      const data = await res.json();
+      const indexed = data.map((r) => {
+        const name = r.n || '';
+        const cat = r.c || '';
+        const phone = r.p || '';
+        const addr = r.a || '';
+        const joined = `${name} ${cat} ${phone} ${addr}`.toLowerCase();
+        return {
+          name,
+          cat,
+          phone,
+          addr,
+          searchRaw: joined,
+          searchCompact: joined.replace(/\s+/g, ''),
+        };
+      });
+      regionCache.set(regionId, indexed);
+      if (activeRegionId !== regionId) return;
+      records = indexed;
+      searchInput.disabled = false;
+      statusBadge.textContent = `${label} ${records.length.toLocaleString('ko-KR')}개 기관 로드 완료`;
+      runSearch();
+    } catch (_) {
+      statusBadge.textContent = `${label} 데이터를 불러오지 못했습니다. 다시 선택해 주세요.`;
+    }
+  }
+
+  // Load lightweight region index first (~1KB)
+  fetch('data/index.json')
+    .then((res) => res.json())
+    .then((indexData) => {
+      regionMetaList = indexData.regions || [];
+      regionSelect.innerHTML = regionMetaList
+        .map(
+          (r) =>
+            `<option value="${escapeHTML(r.id)}">${escapeHTML(r.name)} (${r.count.toLocaleString('ko-KR')})</option>`
+        )
+        .join('');
+
+      if (regionMetaList.length > 0) {
+        const defaultId = regionMetaList[0].id;
+        regionSelect.value = defaultId;
+        loadRegion(defaultId);
+      }
     })
     .catch(() => {
-      statusBadge.textContent = '데이터를 불러오지 못했습니다. 새로고침해 주세요.';
+      statusBadge.textContent = '지역 목록을 불러오지 못했습니다. 새로고침해 주세요.';
     });
 
   function renderSlice(reset = false) {
@@ -77,9 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!nextSlice.length) return;
 
     const trHtml = nextSlice
-      .map((r) => {
-        const tel = cleanTel(r.phone);
-        return `
+      .map(
+        (r) => `
           <tr>
             <td><strong>${escapeHTML(r.name)}</strong></td>
             <td>${escapeHTML(r.cat)}</td>
@@ -94,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td>${escapeHTML(r.addr)}</td>
           </tr>
-        `;
-      })
+        `
+      )
       .join('');
 
     const cardHtml = nextSlice
@@ -148,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cardList.hidden = true;
       moreWrap.hidden = true;
       emptyMsg.hidden = false;
-      emptyMsg.textContent = '검색어를 입력하면 전국 공공기관 전화번호와 주소가 즉시 표시됩니다.';
+      emptyMsg.textContent = '기관명, 동 이름, 주소, 전화번호를 입력하면 선택한 지역의 관공서가 즉시 표시됩니다.';
       return;
     }
 
@@ -168,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cardList.hidden = true;
       moreWrap.hidden = true;
       emptyMsg.hidden = false;
-      emptyMsg.textContent = `'${raw}'에 해당하는 관공서를 찾지 못했습니다. 지역명이나 기관명을 짧게 입력해 보세요.`;
+      emptyMsg.textContent = `'${raw}'에 해당하는 기관이 현재 선택한 지역에 없습니다. 다른 지역을 선택하거나 검색어를 줄여보세요.`;
       return;
     }
 
@@ -180,9 +223,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSlice(true);
   }
 
+  regionSelect.addEventListener('change', (e) => loadRegion(e.target.value));
+
   searchInput.addEventListener('input', () => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(runSearch, 180);
+    debounceTimer = setTimeout(runSearch, 160);
   });
 
   clearSearchBtn.addEventListener('click', () => {

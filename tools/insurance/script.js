@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const raw = parseNum(salaryInput.value);
     const erEmpRate = parseFloat(companySizeSelect.value) || 0.0115;
 
-    const pensionBase = raw > 0 ? Math.min(Math.max(raw, 390000), 6370000) : 0;
+    const pensionBase = raw > 0 ? Math.min(Math.max(raw, 410000), 6590000) : 0;
     const pensionEmp = floor10(pensionBase * 0.05);
     const pensionEr = pensionEmp;
 
