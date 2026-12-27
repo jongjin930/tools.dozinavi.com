@@ -1,342 +1,397 @@
-// --- Data Definitions ---
-const CATEGORIES = [
-    { id: 'content', title: '블로그·콘텐츠 도구', icon: 'edit_note' },
-    { id: 'storage', title: '나만의 저장소', icon: 'folder_open' },
-    { id: 'calc', title: '생활 계산기 도구', icon: 'calculate' },
-    { id: 'aid', title: '정부지원·생활정보 안내', icon: 'account_balance' },
-    { id: 'fun', title: '취미·확률 도구', icon: 'sports_esports' },
-];
+/* ==========================================================================
+   Dozinavi Main Portal Logic (tools/script.js)
+   Category tabs, instant search, favorites & recents, AdSense safe init
+   ========================================================================== */
 
-const TOOLS = [
-    // 블로그·콘텐츠 도구 (content)
-    {
-        id: 'charcount',
-        name: '글자 수 세기',
-        desc: '공백 포함/제외 글자 수 및 바이트 계산',
-        href: '/charcount',
-        icon: 'notes',
-        colorClass: 'bg-red-500',
-        category: 'content'
-    },
-    {
-        id: 'sentence',
-        name: '문장 길이 분석기',
-        desc: '문장 개수 및 가독성 최적화 분석',
-        href: '/sentence-length',
-        icon: 'straighten',
-        colorClass: 'bg-orange-500',
-        category: 'content'
-    },
-    {
-        id: 'freq',
-        name: '단어 빈도수 분석기',
-        desc: '자주 사용된 핵심 키워드 추출',
-        href: '/word-frequency',
-        icon: 'bar_chart',
-        colorClass: 'bg-amber-500',
-        category: 'content'
-    },
-    {
-        id: 'case',
-        name: '대소문자 변환기',
-        desc: '영어 대문자/소문자 일괄 변환',
-        href: '/case-converter',
-        icon: 'text_fields',
-        colorClass: 'bg-yellow-500',
-        category: 'content'
-    },
-    {
-        id: 'cleaner',
-        name: '줄바꿈/공백 정리기',
-        desc: '불필요한 공백과 줄바꿈 자동 제거',
-        href: '/text-cleaner',
-        icon: 'cleaning_services',
-        colorClass: 'bg-lime-500',
-        category: 'content'
-    },
-    {
-        id: 'convert',
-        name: '이미지 변환기',
-        desc: 'WebP, JPG, PNG 포맷 간편 변환',
-        href: '/convert',
-        icon: 'image',
-        colorClass: 'bg-green-500',
-        category: 'content'
-    },
+(function () {
+  'use strict';
 
-    // 나만의 저장소 (storage)
-    {
-        id: 'memo',
-        name: '임시 메모장',
-        desc: '브라우저에 저장되는 휘발성 메모',
-        href: '/memo',
-        icon: 'edit',
-        colorClass: 'bg-emerald-500',
-        category: 'storage'
-    },
-    {
-        id: 'snippets',
-        name: '나만의 문구 저장소',
-        desc: '자주 쓰는 상용구 저장 및 복사',
-        href: '/snippets',
-        icon: 'content_paste',
-        colorClass: 'bg-teal-500',
-        category: 'storage'
-    },
+  const {
+    CATEGORIES,
+    TOOLS,
+    getFavorites,
+    toggleFavorite,
+    getRecents,
+    recordRecentTool,
+    showToast,
+    initAdSlots,
+  } = window.Dozinavi;
 
-    // 생활 계산기 도구 (calc)
-    {
-        id: 'salary',
-        name: '시급/월급 변환기',
-        desc: '최저시급 기준 월급/연봉 환산',
-        href: '/salary',
-        icon: 'payments',
-        colorClass: 'bg-cyan-500',
-        category: 'calc'
-    },
-    {
-        id: 'severance',
-        name: '퇴직금 계산기',
-        desc: '근속연수에 따른 예상 퇴직금 조회',
-        href: '/severance-pay',
-        icon: 'work_history',
-        colorClass: 'bg-sky-500',
-        category: 'calc'
-    },
-    {
-        id: 'insurance',
-        name: '4대 보험 계산기',
-        desc: '국민연금, 건강보험료 등 공제액 계산',
-        href: '/insurance',
-        icon: 'health_and_safety',
-        colorClass: 'bg-blue-500',
-        category: 'calc'
-    },
-    {
-        id: 'weekpay',
-        name: '주휴수당 계산기',
-        desc: '근로 시간에 따른 주휴수당 확인',
-        href: '/week-pay',
-        icon: 'calendar_view_week',
-        colorClass: 'bg-indigo-500',
-        category: 'calc'
-    },
-    {
-        id: 'realestate',
-        name: '부동산 수수료 계산기',
-        desc: '매매/전세/월세 중개보수료 계산',
-        href: '/real-estate-fee',
-        icon: 'home_work',
-        colorClass: 'bg-violet-500',
-        category: 'calc'
-    },
-    {
-        id: 'vat',
-        name: '부가세 계산기',
-        desc: '공급가액 및 부가가치세(VAT) 산출',
-        href: '/vat-calculator',
-        icon: 'receipt_long',
-        colorClass: 'bg-purple-500',
-        category: 'calc'
-    },
+  const state = {
+    query: '',
+    category: 'all',
+    favoritesOnly: false,
+    quickTab: 'favorites',
+  };
 
-    // 정부지원·생활정보 안내 (aid)
-    {
-        id: 'eitc',
-        name: '근로장려금 안내',
-        desc: '신청 자격 및 지급액 모의 조회',
-        href: '/eitc',
-        icon: 'account_balance_wallet',
-        colorClass: 'bg-fuchsia-500',
-        category: 'aid'
-    },
-    {
-        id: 'ctc',
-        name: '자녀장려금 안내',
-        desc: '자녀 양육 지원금 정보 확인',
-        href: '/ctc',
-        icon: 'child_care',
-        colorClass: 'bg-pink-500',
-        category: 'aid'
-    },
-    {
-        id: 'emergency',
-        name: '긴급 복지지원 안내',
-        desc: '위기 상황 발생 시 긴급생계비 지원',
-        href: '/emergency-welfare',
-        icon: 'emergency',
-        colorClass: 'bg-rose-500',
-        category: 'aid'
-    },
-    {
-        id: 'basic',
-        name: '기초생활보장 안내',
-        desc: '생계, 의료, 주거급여 수급 자격',
-        href: '/basic-welfare',
-        icon: 'accessibility_new',
-        colorClass: 'bg-red-400',
-        category: 'aid'
-    },
-    {
-        id: 'org',
-        name: '전국 관공서 전화번호',
-        desc: '시청, 구청, 주민센터 연락처 검색',
-        href: '/org-contacts/',
-        icon: 'contact_phone',
-        colorClass: 'bg-orange-400',
-        category: 'aid'
-    },
+  // DOM Elements
+  const els = {};
 
-    // 취미·확률 도구 (fun)
-    {
-        id: 'lotto',
-        name: '로또 번호 생성기',
-        desc: '운세 기반 행운의 번호 추출',
-        href: '/lotto',
-        icon: 'casino',
-        colorClass: 'bg-amber-400',
-        category: 'fun'
-    },
-    {
-        id: 'dice',
-        name: '주사위 던지기',
-        desc: '간단한 내기용 3D 주사위 게임',
-        href: '/dice/',
-        icon: 'deployed_code',
-        colorClass: 'bg-yellow-400',
-        category: 'fun'
-    },
-];
+  function cacheElements() {
+    els.toolsContainer = document.getElementById('tools-container');
+    els.categoryChips = document.getElementById('category-chips');
+    els.totalToolCount = document.getElementById('total-tool-count');
+    els.desktopSearch = document.getElementById('desktop-search');
+    els.mobileSearch = document.getElementById('mobile-search');
+    els.desktopClear = document.getElementById('desktop-search-clear');
+    els.mobileClear = document.getElementById('mobile-search-clear');
+    els.desktopWrap = els.desktopSearch ? els.desktopSearch.closest('.portal-search-desktop') : null;
+    els.favFilterBtn = document.getElementById('fav-filter-btn');
+    els.brandReset = document.getElementById('brand-reset');
+    els.quickAccess = document.getElementById('quick-access');
+    els.quickAccessList = document.getElementById('quick-access-list');
+    els.favCountBadge = document.getElementById('fav-count-badge');
+    els.recentCountBadge = document.getElementById('recent-count-badge');
+    els.clearRecentsBtn = document.getElementById('clear-recents-btn');
+    els.noResults = document.getElementById('no-results');
+    els.emptyTitle = document.getElementById('empty-title');
+    els.emptyDesc = document.getElementById('empty-desc');
+    els.resetFiltersBtn = document.getElementById('reset-filters-btn');
+  }
 
-// --- HTML Generators ---
+  // --- Helpers ---
+  function getToolById(id) {
+    return TOOLS.find((t) => t.id === id);
+  }
 
-function createToolCardHTML(tool) {
-    // Generates the HTML for a single tool card.
-    // Includes Icon, Title, and the Description field.
-    return `
-    <a class="tool-card group" href="${tool.href}">
-        <div class="glass-icon ${tool.colorClass}">
-            <span class="material-symbols-outlined text-white">
-                ${tool.icon}
-            </span>
-        </div>
-        <div class="tool-text-container">
-            <span class="tool-title">
-                ${tool.name}
-            </span>
-            <span class="tool-desc">
-                ${tool.desc}
-            </span>
-        </div>
-    </a>
+  function matchesQuery(tool, normalized) {
+    if (!normalized) return true;
+    const cat = CATEGORIES.find((c) => c.id === tool.category);
+    const haystack = [
+      tool.name,
+      tool.desc,
+      cat ? cat.title : '',
+      ...(tool.keywords || []),
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalized);
+  }
+
+  // --- Render Category Filter Chips ---
+  function renderCategoryChips() {
+    if (!els.categoryChips) return;
+
+    const allChip = `
+      <button type="button" class="cat-chip ${state.category === 'all' && !state.favoritesOnly ? 'active' : ''}" data-cat="all">
+        <span class="material-symbols-outlined" aria-hidden="true">apps</span>
+        <span>전체</span>
+        <span class="chip-count">${TOOLS.length}</span>
+      </button>
     `;
-}
 
-function createSectionHTML(category, toolsHTML) {
-    // Generates a section with the Category Header and the Grid of Tools
-    return `
-    <section>
-        <div class="flex items-center gap-2 mb-5 px-2 border-b border-slate-200/50 dark:border-slate-700/50 pb-2">
-            <span class="material-symbols-outlined text-primary text-xl" style="font-size: 24px !important;">${category.icon}</span>
-            <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 tracking-wider uppercase">
-                ${category.title}
-            </h2>
-        </div>
-        <div class="tools-grid">
-            ${toolsHTML}
-        </div>
-    </section>
-    `;
-}
+    const catChips = CATEGORIES.map((cat) => {
+      const count = TOOLS.filter((t) => t.category === cat.id).length;
+      const isActive = state.category === cat.id && !state.favoritesOnly;
+      return `
+        <button type="button" class="cat-chip ${isActive ? 'active' : ''}" data-cat="${cat.id}">
+          <span class="material-symbols-outlined" aria-hidden="true">${cat.icon}</span>
+          <span>${cat.title}</span>
+          <span class="chip-count">${count}</span>
+        </button>
+      `;
+    }).join('');
 
-// --- Main Render Function ---
+    els.categoryChips.innerHTML = allChip + catChips;
+  }
 
-function renderTools(filterText = '') {
-    const container = document.getElementById('tools-container');
-    const noResults = document.getElementById('no-results');
+  // --- Render Quick Access (Favorites & Recents) ---
+  function renderQuickAccess() {
+    if (!els.quickAccess || !els.quickAccessList) return;
 
-    if (!container) return;
+    const favIds = getFavorites().filter(getToolById);
+    const recentIds = getRecents().filter(getToolById);
 
-    container.innerHTML = ''; // Clear existing content
+    if (els.favCountBadge) els.favCountBadge.textContent = String(favIds.length);
+    if (els.recentCountBadge) els.recentCountBadge.textContent = String(recentIds.length);
 
-    let hasResults = false;
-    const normalizedFilter = filterText.toLowerCase();
+    // Hide strip completely when neither favorites nor recents exist, or when searching
+    if ((favIds.length === 0 && recentIds.length === 0) || state.query.trim() !== '') {
+      els.quickAccess.hidden = true;
+      return;
+    }
 
-    // Filter tools based on name, category, OR description
-    const filteredTools = TOOLS.filter(tool =>
-        tool.name.toLowerCase().includes(normalizedFilter) ||
-        tool.category.toLowerCase().includes(normalizedFilter) ||
-        tool.desc.toLowerCase().includes(normalizedFilter)
-    );
+    // Auto-switch tab if current tab is empty and the other has items
+    if (state.quickTab === 'favorites' && favIds.length === 0 && recentIds.length > 0) {
+      state.quickTab = 'recents';
+    } else if (state.quickTab === 'recents' && recentIds.length === 0 && favIds.length > 0) {
+      state.quickTab = 'favorites';
+    }
 
-    // Iterate through defined categories to maintain order
-    CATEGORIES.forEach((category) => {
-        // Get tools for this category that match search
-        const categoryTools = filteredTools.filter(t => t.category === category.id);
+    els.quickAccess.hidden = false;
 
-        if (categoryTools.length > 0) {
-            hasResults = true;
-
-            // Generate HTML for tools in this category
-            const toolsHTML = categoryTools.map(createToolCardHTML).join('');
-
-            // Append section to container
-            container.innerHTML += createSectionHTML(category, toolsHTML);
-        }
+    document.querySelectorAll('[data-quick-tab]').forEach((btn) => {
+      const active = btn.dataset.quickTab === state.quickTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
     });
 
-    // Toggle No Results view
-    if (hasResults) {
-        noResults.classList.add('hidden');
-        noResults.classList.remove('flex');
-        container.classList.remove('hidden');
-    } else {
-        noResults.classList.remove('hidden');
-        noResults.classList.add('flex');
-        container.classList.add('hidden');
+    if (els.clearRecentsBtn) {
+      els.clearRecentsBtn.hidden = !(state.quickTab === 'recents' && recentIds.length > 0);
     }
-}
 
-// --- Initialization ---
+    const activeIds = state.quickTab === 'favorites' ? favIds : recentIds;
+    if (activeIds.length === 0) {
+      els.quickAccessList.innerHTML = `<span class="quick-empty">${
+        state.quickTab === 'favorites'
+          ? '카드 우측의 별(★)을 눌러 자주 쓰는 도구를 추가해 보세요.'
+          : '최근 사용한 도구가 여기에 표시됩니다.'
+      }</span>`;
+      return;
+    }
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Initial render
+    els.quickAccessList.innerHTML = activeIds
+      .map((id) => {
+        const tool = getToolById(id);
+        return `
+          <a href="${tool.path}" class="quick-pill" data-tool-link="${tool.id}">
+            <span class="quick-pill-icon cat-${tool.category}">
+              <span class="material-symbols-outlined" aria-hidden="true">${tool.icon}</span>
+            </span>
+            <span>${tool.name}</span>
+          </a>
+        `;
+      })
+      .join('');
+  }
+
+  // --- Render Tool Card ---
+  function createToolCardHTML(tool, favSet) {
+    const isFav = favSet.has(tool.id);
+    return `
+      <a class="tool-card" href="${tool.path}" data-tool-link="${tool.id}">
+        <div class="tool-icon cat-${tool.category}" aria-hidden="true">
+          <span class="material-symbols-outlined">${tool.icon}</span>
+        </div>
+        <div class="tool-body">
+          <span class="tool-title">${tool.name}</span>
+          <p class="tool-desc">${tool.desc}</p>
+        </div>
+        <button type="button" class="tool-fav-btn ${isFav ? 'is-fav' : ''}"
+          data-fav-toggle="${tool.id}"
+          aria-label="${isFav ? `${tool.name} 즐겨찾기 해제` : `${tool.name} 즐겨찾기 추가`}"
+          aria-pressed="${isFav}"
+          title="${isFav ? '즐겨찾기 해제' : '즐겨찾기 추가'}">
+          <span class="material-symbols-outlined" aria-hidden="true">star</span>
+        </button>
+      </a>
+    `;
+  }
+
+  // --- Render Main Tools Directory ---
+  function renderTools() {
+    if (!els.toolsContainer) return;
+
+    const favIds = getFavorites();
+    const favSet = new Set(favIds);
+    const normalized = state.query.trim().toLowerCase();
+
+    const filtered = TOOLS.filter((tool) => {
+      if (state.favoritesOnly && !favSet.has(tool.id)) return false;
+      if (!state.favoritesOnly && state.category !== 'all' && tool.category !== state.category) {
+        return false;
+      }
+      return matchesQuery(tool, normalized);
+    });
+
+    if (filtered.length === 0) {
+      els.toolsContainer.innerHTML = '';
+      els.toolsContainer.hidden = true;
+      if (els.noResults) {
+        els.noResults.hidden = false;
+        if (state.favoritesOnly && favIds.length === 0) {
+          els.emptyTitle.textContent = '즐겨찾기한 도구가 없습니다';
+          els.emptyDesc.textContent = '도구 카드 우측 상단의 별(★)을 눌러 즐겨찾기를 추가해 보세요.';
+        } else {
+          els.emptyTitle.textContent = '검색 결과가 없습니다';
+          els.emptyDesc.textContent = '다른 키워드로 검색하거나 필터를 초기화해 보세요.';
+        }
+      }
+      return;
+    }
+
+    els.toolsContainer.hidden = false;
+    if (els.noResults) els.noResults.hidden = true;
+
+    // Group by category for clear visual scanning
+    const sectionsHTML = CATEGORIES.map((cat) => {
+      const catTools = filtered.filter((t) => t.category === cat.id);
+      if (catTools.length === 0) return '';
+      return `
+        <section class="tool-section" aria-labelledby="sec-${cat.id}">
+          <div class="tool-section-header">
+            <div class="tool-section-title-wrap">
+              <span class="material-symbols-outlined tool-section-icon" aria-hidden="true">${cat.icon}</span>
+              <h2 id="sec-${cat.id}" class="tool-section-title">${cat.title}</h2>
+            </div>
+            <span class="tool-section-count">${catTools.length}개</span>
+          </div>
+          <div class="tools-grid">
+            ${catTools.map((tool) => createToolCardHTML(tool, favSet)).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+
+    els.toolsContainer.innerHTML = sectionsHTML;
+  }
+
+  function renderAll() {
+    renderCategoryChips();
+    renderQuickAccess();
     renderTools();
+    if (els.favFilterBtn) {
+      els.favFilterBtn.setAttribute('aria-pressed', String(state.favoritesOnly));
+    }
+  }
 
-    // --- Search Functionality ---
-    const desktopSearch = document.getElementById('desktop-search');
-    const mobileSearch = document.getElementById('mobile-search');
-    const mobileSearchToggle = document.getElementById('mobile-search-toggle');
-    const mobileSearchContainer = document.getElementById('mobile-search-container');
+  // --- Search Sync ---
+  function setQuery(val) {
+    state.query = val;
+    if (els.desktopSearch && els.desktopSearch.value !== val) els.desktopSearch.value = val;
+    if (els.mobileSearch && els.mobileSearch.value !== val) els.mobileSearch.value = val;
 
-    const handleSearch = (e) => {
-        const term = e.target.value;
-        // Sync inputs between desktop and mobile to keep state consistent
-        if (e.target.id === 'desktop-search' && mobileSearch) mobileSearch.value = term;
-        if (e.target.id === 'mobile-search' && desktopSearch) desktopSearch.value = term;
+    const hasVal = val.length > 0;
+    if (els.desktopClear) els.desktopClear.hidden = !hasVal;
+    if (els.mobileClear) els.mobileClear.hidden = !hasVal;
+    if (els.desktopWrap) els.desktopWrap.classList.toggle('has-value', hasVal);
 
-        renderTools(term);
-    };
+    renderQuickAccess();
+    renderTools();
+  }
 
-    if (desktopSearch) desktopSearch.addEventListener('input', handleSearch);
-    if (mobileSearch) mobileSearch.addEventListener('input', handleSearch);
+  function resetAllFilters() {
+    state.category = 'all';
+    state.favoritesOnly = false;
+    setQuery('');
+    renderAll();
+  }
 
-    // --- Mobile Search Toggle ---
-    if (mobileSearchToggle && mobileSearchContainer) {
-        mobileSearchToggle.addEventListener('click', () => {
-            mobileSearchContainer.classList.toggle('hidden');
-            if (!mobileSearchContainer.classList.contains('hidden')) {
-                // Focus input when opened
-                setTimeout(() => mobileSearch.focus(), 100);
-            }
-        });
+  // --- Event Binding ---
+  function bindEvents() {
+    if (els.desktopSearch) {
+      els.desktopSearch.addEventListener('input', (e) => setQuery(e.target.value));
+    }
+    if (els.mobileSearch) {
+      els.mobileSearch.addEventListener('input', (e) => setQuery(e.target.value));
+    }
+    if (els.desktopClear) {
+      els.desktopClear.addEventListener('click', () => {
+        setQuery('');
+        els.desktopSearch.focus();
+      });
+    }
+    if (els.mobileClear) {
+      els.mobileClear.addEventListener('click', () => {
+        setQuery('');
+        els.mobileSearch.focus();
+      });
     }
 
-    // --- AdSense Error Handling (Optional) ---
-    // Prevents console errors if Ad blockers are active
-    try {
-        (adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-        // Quiet fail for ad blocker
+    // Keyboard shortcut: '/' focuses desktop search
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        if (els.desktopSearch && window.innerWidth >= 768) {
+          e.preventDefault();
+          els.desktopSearch.focus();
+        }
+      } else if (e.key === 'Escape' && state.query) {
+        setQuery('');
+      }
+    });
+
+    // Category filter chips
+    if (els.categoryChips) {
+      els.categoryChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        state.favoritesOnly = false;
+        renderAll();
+      });
     }
-});
+
+    // Header Favorites Filter button
+    if (els.favFilterBtn) {
+      els.favFilterBtn.addEventListener('click', () => {
+        state.favoritesOnly = !state.favoritesOnly;
+        renderAll();
+      });
+    }
+
+    // Brand click resets filters when already on portal
+    if (els.brandReset) {
+      els.brandReset.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetAllFilters();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // Reset Filters button in empty state
+    if (els.resetFiltersBtn) {
+      els.resetFiltersBtn.addEventListener('click', resetAllFilters);
+    }
+
+    // Quick access tabs & clear recents
+    if (els.quickAccess) {
+      els.quickAccess.addEventListener('click', (e) => {
+        const tabBtn = e.target.closest('[data-quick-tab]');
+        if (tabBtn) {
+          state.quickTab = tabBtn.dataset.quickTab;
+          renderQuickAccess();
+          return;
+        }
+        const toolLink = e.target.closest('[data-tool-link]');
+        if (toolLink) {
+          recordRecentTool(toolLink.dataset.toolLink);
+        }
+      });
+    }
+
+    if (els.clearRecentsBtn) {
+      els.clearRecentsBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('dozinavi-recents');
+        } catch (_) {
+          // Ignore
+        }
+        renderQuickAccess();
+        showToast('최근 사용 기록을 지웠습니다.');
+      });
+    }
+
+    // Delegate clicks on tool cards (favorite toggle + recent tracking)
+    if (els.toolsContainer) {
+      els.toolsContainer.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-fav-toggle]');
+        if (favBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const toolId = favBtn.dataset.favToggle;
+          const tool = getToolById(toolId);
+          const { added } = toggleFavorite(toolId);
+          renderAll();
+          if (tool) {
+            showToast(added ? `'${tool.name}' 즐겨찾기에 추가됨` : `'${tool.name}' 즐겨찾기에서 해제됨`);
+          }
+          return;
+        }
+
+        const cardLink = e.target.closest('[data-tool-link]');
+        if (cardLink) {
+          recordRecentTool(cardLink.dataset.toolLink);
+        }
+      });
+    }
+  }
+
+  // --- Init ---
+  document.addEventListener('DOMContentLoaded', () => {
+    cacheElements();
+    if (els.totalToolCount) els.totalToolCount.textContent = String(TOOLS.length);
+    bindEvents();
+    renderAll();
+    initAdSlots();
+  });
+})();

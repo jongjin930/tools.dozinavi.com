@@ -1,54 +1,84 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>단어 빈도수 분석기 - 도지나비</title>
-  <meta name="description" content="입력한 글에서 자주 사용된 단어를 분석하여 빈도순으로 정리해주는 도구입니다." />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="단어 빈도수 분석기 - 도지나비" />
-  <meta property="og:description" content="입력한 글에서 자주 사용된 단어를 분석하여 빈도순으로 정리해주는 도구입니다." />
-  <meta property="og:image" content="https://dozinavi.com/og-image.png" />
-  <meta property="og:url" content="https://tools.dozinavi.com/word-frequency" />
+  <title>단어 빈도수 분석기 | Dozinavi</title>
+  <meta name="description" content="본문에서 자주 사용된 핵심 키워드와 반복 단어 빈도수를 시각적 막대 그래프로 분석합니다." />
   <meta property="og:type" content="website" />
+  <meta property="og:title" content="단어 빈도수 분석기 | Dozinavi" />
+  <meta property="og:description" content="블로그 SEO와 원고 점검을 위해 자주 등장하는 핵심 단어를 추출해 보세요." />
+  <meta property="og:url" content="https://tools.dozinavi.com/word-frequency/" />
 
-  <link rel="stylesheet" href="home-button.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
-
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
-
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main">
+    <section class="dn-tool-hero">
+      <h1>단어 빈도수 분석기</h1>
+      <p>본문에서 가장 많이 쓰인 핵심 키워드와 비율을 실시간으로 추출합니다.</p>
+    </section>
 
-  <header>
-    <h1>📊 단어 빈도수 분석기</h1>
-  </header>
+    <section class="dn-card">
+      <label for="inputText" class="sr-only">분석할 텍스트 입력</label>
+      <textarea id="inputText" class="dn-textarea wf-textarea" placeholder="블로그 글, 기사, 원고 등을 붙여넣으면 자주 쓰인 단어를 자동으로 집계합니다..."></textarea>
 
-  <main>
-    <textarea id="inputText" placeholder="분석할 문장을 입력하세요..."></textarea>
+      <div class="wf-controls">
+        <div class="dn-action-bar">
+          <button type="button" id="minLenBtn" class="dn-pill-toggle active" aria-pressed="true">2글자 이상만 보기</button>
+        </div>
+        <div class="dn-action-bar">
+          <button type="button" id="copyBtn" class="dn-btn dn-btn-secondary">
+            <span class="material-symbols-outlined">content_copy</span>결과 복사
+          </button>
+          <button type="button" id="resetBtn" class="dn-btn dn-btn-danger-outline">초기화</button>
+        </div>
+      </div>
+    </section>
 
-    <div class="button-group">
-      <button id="analyzeBtn">분석하기</button>
-      <button id="resetBtn">초기화</button>
-    </div>
+    <section id="resultSection" class="dn-card wf-result-card" hidden>
+      <div class="dn-stat-grid">
+        <div class="dn-stat-card highlight">
+          <span class="dn-stat-label">전체 단어</span>
+          <span class="dn-stat-value" id="totalWords">0</span>
+        </div>
+        <div class="dn-stat-card highlight">
+          <span class="dn-stat-label">고유 단어</span>
+          <span class="dn-stat-value" id="uniqueWords">0</span>
+        </div>
+        <div class="dn-stat-card">
+          <span class="dn-stat-label">최다 키워드</span>
+          <span class="dn-stat-value" id="topWord">-</span>
+        </div>
+      </div>
 
-    <div id="resultArea"></div>
+      <div id="resultRows" class="wf-rows"></div>
+      <div id="moreControls" class="wf-more" hidden>
+        <button type="button" id="showMoreBtn" class="dn-btn dn-btn-secondary">30개 더보기</button>
+        <button type="button" id="showAllBtn" class="dn-btn dn-btn-secondary">전체 보기</button>
+      </div>
+    </section>
   </main>
-
-  <footer>
-    <p>ⓒ 2025 도지나비 - 실용 웹도구 모음</p>
-  </footer>
 
   <script src="script.js"></script>
 </body>
+
 </html>

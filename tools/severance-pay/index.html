@@ -1,111 +1,141 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="정확하고 신뢰할 수 있는 퇴직금 계산기 - 세전·세후 퇴직금을 확인하세요." />
-  <meta property="og:title" content="퇴직금 계산기 - 도지나비" />
-  <meta property="og:description" content="입사일, 퇴사일, 급여, 상여금 기준으로 퇴직금 계산. 세전·세후 금액과 계산 기준까지 제공." />
-  <meta property="og:image" content="https://tools.dozinavi.com/og/severance.jpg" />
-  <meta property="og:url" content="https://tools.dozinavi.com/severance-pay" />
-  <title>퇴직금 계산기 - 도지나비</title>
+  <title>퇴직금 계산기 | Dozinavi</title>
+  <meta name="description" content="입사일·퇴사일과 퇴직 전 3개월 급여, 연간 상여금, 연차수당을 반영해 법정 예상 퇴직금을 즉시 계산합니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="퇴직금 계산기 | Dozinavi" />
+  <meta property="og:description" content="근속기간과 1일 평균임금을 기반으로 예상 퇴직금을 간편하게 확인하세요." />
+  <meta property="og:url" content="https://tools.dozinavi.com/severance-pay/" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
-
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
-
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>퇴직금 계산기</h1>
+      <p>입사일·퇴사일과 퇴직 전 3개월 급여를 입력하면 법정 예상 퇴직금을 실시간 계산합니다.</p>
+    </section>
 
-  <main>
-    <h1>퇴직금 계산기</h1>
+    <div class="dn-calc-grid">
+      <section class="dn-card">
+        <div class="sv-row-2">
+          <div class="dn-field">
+            <label class="dn-field-label" for="startDate">입사일</label>
+            <input type="date" id="startDate" class="dn-input" />
+          </div>
+          <div class="dn-field">
+            <label class="dn-field-label" for="endDate">퇴사일</label>
+            <input type="date" id="endDate" class="dn-input" />
+          </div>
+        </div>
 
-    <div class="card">
-      <label for="startDate">입사일</label>
-      <input type="date" id="startDate" />
-      <label for="endDate">퇴사일</label>
-      <input type="date" id="endDate" />
+        <div class="sv-head-row">
+          <span class="dn-field-label">퇴직 전 3개월 월 급여 (세전)</span>
+          <label class="sv-inline-check">
+            <input type="checkbox" id="sameSalary" checked /> 3개월 동일
+          </label>
+        </div>
+
+        <div class="sv-row-3">
+          <div class="dn-field">
+            <label class="dn-field-hint" for="salary1">1개월 전</label>
+            <div class="dn-input-unit-wrap">
+              <input type="text" id="salary1" inputmode="numeric" class="dn-input" value="3,000,000" />
+              <span class="dn-input-unit">원</span>
+            </div>
+          </div>
+          <div class="dn-field">
+            <label class="dn-field-hint" for="salary2">2개월 전</label>
+            <div class="dn-input-unit-wrap">
+              <input type="text" id="salary2" inputmode="numeric" class="dn-input" value="3,000,000" readonly />
+              <span class="dn-input-unit">원</span>
+            </div>
+          </div>
+          <div class="dn-field">
+            <label class="dn-field-hint" for="salary3">3개월 전</label>
+            <div class="dn-input-unit-wrap">
+              <input type="text" id="salary3" inputmode="numeric" class="dn-input" value="3,000,000" readonly />
+              <span class="dn-input-unit">원</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sv-row-2 sv-bonus-row">
+          <div class="dn-field">
+            <div class="dn-field-label">
+              <label for="annualBonus">연간 상여금 총액</label>
+              <span class="dn-field-hint">3/12 반영</span>
+            </div>
+            <div class="dn-input-unit-wrap">
+              <input type="text" id="annualBonus" inputmode="numeric" class="dn-input" value="0" />
+              <span class="dn-input-unit">원</span>
+            </div>
+          </div>
+          <div class="dn-field">
+            <div class="dn-field-label">
+              <label for="annualLeave">연차수당 (연간)</label>
+              <span class="dn-field-hint">3/12 반영</span>
+            </div>
+            <div class="dn-input-unit-wrap">
+              <input type="text" id="annualLeave" inputmode="numeric" class="dn-input" value="0" />
+              <span class="dn-input-unit">원</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dn-card dn-result-panel" aria-live="polite">
+        <div id="underYearWarn" class="sv-warn" hidden>
+          근속기간이 <strong>1년(365일) 미만</strong>이므로 법정 퇴직금 지급 대상이 아닙니다.
+        </div>
+
+        <div class="dn-result-hero">
+          <div class="dn-result-hero-label">예상 퇴직금 (세전)</div>
+          <div class="dn-result-hero-value" id="resPreTax">0원</div>
+          <div class="dn-result-hero-sub" id="resSub">근속일수 0일 (약 0.00년)</div>
+        </div>
+
+        <div class="dn-result-list">
+          <div class="dn-result-row"><span>3개월 급여·상여 합산액</span><strong id="resThreeMonth">0원</strong></div>
+          <div class="dn-result-row"><span>1일 평균임금 (90일 기준)</span><strong id="resAvgDaily">0원</strong></div>
+          <div class="dn-result-row"><span>예상 실수령액 (세후 추정)</span><strong id="resPostTax">0원</strong></div>
+        </div>
+
+        <div class="dn-action-bar sv-actions">
+          <button type="button" id="copyBtn" class="dn-btn dn-btn-primary sv-full-btn">
+            <span class="material-symbols-outlined">content_copy</span>결과 복사
+          </button>
+        </div>
+      </section>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2>최근 3개월 급여</h2>
-        <label class="check-inline">
-          <input type="checkbox" id="sameSalary" />
-          최근 3개월 급여가 동일합니다
-        </label>
-      </div>
-      <div class="input-row">
-        <div>
-          <label for="salary1">1개월 전</label>
-          <input type="text" id="salary1" />
-        </div>
-        <div>
-          <label for="salary2">2개월 전</label>
-          <input type="text" id="salary2" />
-        </div>
-        <div>
-          <label for="salary3">3개월 전</label>
-          <input type="text" id="salary3" />
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>최근 3개월 상여금</h2>
-        <label class="check-inline">
-          <input type="checkbox" id="sameBonus" />
-          상여금도 3개월간 동일합니다
-        </label>
-      </div>
-      <div class="input-row">
-        <div>
-          <label for="bonus1">1개월 전</label>
-          <input type="text" id="bonus1" value="0" />
-        </div>
-        <div>
-          <label for="bonus2">2개월 전</label>
-          <input type="text" id="bonus2" value="0" />
-        </div>
-        <div>
-          <label for="bonus3">3개월 전</label>
-          <input type="text" id="bonus3" value="0" />
-        </div>
-      </div>
-
-      <div class="highlight-check">
-        <input type="checkbox" id="includeBonus" />
-        <label for="includeBonus"><strong>해당 상여금은 정기적·고정적으로 지급되었습니다</strong></label>
-      </div>
-    </div>
-
-    <button onclick="calculateSeverance()">퇴직금 계산하기</button>
-
-    <section id="result" class="hidden"></section>
-
-    <div class="info-box">
-      <h3>퇴직금 계산 기준</h3>
-      <ul>
-        <li><strong>평균임금:</strong> 퇴직 전 3개월간 지급된 임금(정기상여금 포함 시)을 90일로 나눈 금액을 사용합니다.</li>
-        <li><strong>정기상여금 포함 기준:</strong> 정기적이고 고정적으로 지급된 상여금만 평균임금에 포함됩니다 (근로기준법 제2조 제1항 제5호).</li>
-        <li><strong>계산식:</strong> 일 평균임금 × 30일 × 총 근속연수</li>
-        <li><strong>세전/세후:</strong> 본 계산기는 단순히 3.3%를 공제한 세후 금액을 참고용으로 제공하며, 실제 퇴직소득세는 국세청 기준에 따라 달라질 수 있습니다.</li>
-        <li><strong>관련 법령:</strong> 근로자퇴직급여 보장법 제8조, 근로기준법 제2조, 소득세법 시행령 제143조</li>
-      </ul>
+    <div class="dn-notice-box">
+      <strong>계산 공식</strong>: <code>1일 평균임금 × 30일 × (재직일수 ÷ 365)</code>. 퇴직소득세는 근속연수공제·환산급여공제에 따라 달라지며, 위 세후 금액은 참고용 간이 추정치입니다.
     </div>
   </main>
 
-  <footer>ⓒ 2025 도지나비 - 실용 웹도구 모음</footer>
   <script src="script.js"></script>
-  <div id="toast" class="toast"></div>
 </body>
+
 </html>

@@ -148,12 +148,13 @@
     localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
   }
 
+  // Mount shared Dozinavi header & footer
+  if (window.Dozinavi && window.Dozinavi.mountToolChrome) {
+    window.Dozinavi.mountToolChrome("memo");
+  }
+
   // ---------- Settings UI ----------
   function applySettings(settings) {
-    document.documentElement.setAttribute("data-theme", settings.theme);
-    themeToggleBtn.textContent = settings.theme === "dark" ? "☀️ 라이트" : "🌙 다크";
-    themeToggleBtn.title = settings.theme === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환";
-
     document.documentElement.style.setProperty("--editor-font-size", `${settings.fontSize}px`);
     fontSizeBtns.forEach((btn) => {
       btn.classList.toggle("active", Number(btn.dataset.size) === settings.fontSize);
@@ -166,11 +167,11 @@
   const currentSettings = getSettings();
   applySettings(currentSettings);
 
-  themeToggleBtn.addEventListener("click", () => {
-    currentSettings.theme = currentSettings.theme === "dark" ? "light" : "dark";
-    saveSettings(currentSettings);
-    applySettings(currentSettings);
-  });
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      if (window.Dozinavi) window.Dozinavi.toggleTheme();
+    });
+  }
 
   fontToggleBtn.addEventListener("click", () => {
     currentSettings.mono = !currentSettings.mono;

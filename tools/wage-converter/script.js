@@ -1,78 +1,135 @@
-// script.js
 document.addEventListener('DOMContentLoaded', () => {
-  const modeRadios      = document.querySelectorAll('input[name="mode"]');
+  window.Dozinavi.mountToolChrome('wage-converter');
+
+  const WEEKS_PER_MONTH = 365 / 7 / 12; // ~4.345238
+
+  const modeBtns = document.querySelectorAll('[data-mode]');
+  const hourlyField = document.getElementById('hourlyField');
+  const monthlyField = document.getElementById('monthlyField');
   const hourlyWageInput = document.getElementById('hourlyWage');
-  const monthlyWageInput= document.getElementById('monthlyWage');
-  const hourSelect      = document.getElementById('hourSelect');
-  const minuteSelect    = document.getElementById('minuteSelect');
-  const daysModeRadios  = document.querySelectorAll('input[name="daysMode"]');
-  const weeklyDaysSelect= document.getElementById('weeklyDaysSelect');
-  const monthlyDaysSelect= document.getElementById('monthlyDaysSelect');
+  const monthlyWageInput = document.getElementById('monthlyWage');
+  const dailyHoursSelect = document.getElementById('dailyHours');
+  const weeklyDaysSelect = document.getElementById('weeklyDays');
   const includeHolidayChk = document.getElementById('includeHoliday');
-  const resultBox       = document.getElementById('resultBox');
-  const copyBtn         = document.getElementById('copyBtn');
-  const WEEKS_PER_MONTH = 4.345;
+  const copyBtn = document.getElementById('copyBtn');
 
-  // 드롭다운 채우기
-  for (let h = 1; h <= 24; h++) hourSelect.add(new Option(h, h));
-  for (let m = 0; m < 60; m += 5) minuteSelect.add(new Option(m, m));
-  for (let d = 1; d <= 7; d++) weeklyDaysSelect.add(new Option(d, d));
-  for (let d = 1; d <= 31; d++) monthlyDaysSelect.add(new Option(d, d));
+  const heroLabel = document.getElementById('heroLabel');
+  const heroValue = document.getElementById('heroValue');
+  const heroSub = document.getElementById('heroSub');
+  const resDaily = document.getElementById('resDaily');
+  const resWeeklyBase = document.getElementById('resWeeklyBase');
+  const resWeeklyHoliday = document.getElementById('resWeeklyHoliday');
+  const resAnnual = document.getElementById('resAnnual');
 
-  // 모드 전환
-  modeRadios.forEach(r => r.addEventListener('change', calculate));
-  daysModeRadios.forEach(r => r.addEventListener('change', () => {
-    weeklyDaysSelect.disabled = r.value !== 'weekly';
-    monthlyDaysSelect.disabled= r.value !== 'monthly';
-    calculate();
-  }));
+  let mode = 'hourToMonth';
 
-  // 입력 변경 시 계산
-  [hourlyWageInput, monthlyWageInput, hourSelect, minuteSelect,
-   weeklyDaysSelect, monthlyDaysSelect, includeHolidayChk]
-   .forEach(el => el.addEventListener('input', calculate));
+  // Populate selects
+  for (let h = 1; h <= 16; h += 0.5) {
+    const label = Number.isInteger(h) ? `${h}시간` : `${Math.floor(h)}시간 30분`;
+    const opt = new Option(label, String(h));
+    if (h === 8) opt.selected = true;
+    dailyHoursSelect.add(opt);
+  }
+  for (let d = 1; d <= 7; d++) {
+    const opt = new Option(`주 ${d}일`, String(d));
+    if (d === 5) opt.selected = true;
+    weeklyDaysSelect.add(opt);
+  }
 
-  // 복사 기능
+  function parseNum(str) {
+    return parseInt(String(str || '').replace(/[^\d]/g, ''), 10) || 0;
+  }
+
+  function formatComma(el) {
+    const n = parseNum(el.value);
+    el.value = n ? n.toLocaleString('ko-KR') : '';
+  }
+
+  function won(n) {
+    return `${Math.round(n).toLocaleString('ko-KR')}원`;
+  }
+
+  function calculate() {
+    const dailyH = parseFloat(dailyHoursSelect.value) || 0;
+    const weeklyD = parseInt(weeklyDaysSelect.value, 10) || 0;
+    const weeklyHours = dailyH * weeklyD;
+    const eligibleHoliday = includeHolidayChk.checked && weeklyHours >= 15;
+    // 주휴시간: (주 소정근로시간 / 40) * 8, 최대 8시간
+    const weeklyHolidayHours = eligibleHoliday ? Math.min(8, (weeklyHours / 40) * 8) : 0;
+    const totalWeeklyPaidHours = weeklyHours + weeklyHolidayHours;
+    const monthlyPaidHours = Math.round(totalWeeklyPaidHours * WEEKS_PER_MONTH);
+
+    let hourly = 0;
+    let monthly = 0;
+
+    if (mode === 'hourToMonth') {
+      hourly = parseNum(hourlyWageInput.value);
+      monthly = hourly * monthlyPaidHours;
+      heroLabel.textContent = eligibleHoliday ? '예상 월급 (주휴수당 포함)' : '예상 월급 (주휴수당 미포함)';
+      heroValue.textContent = won(monthly);
+    } else {
+      monthly = parseNum(monthlyWageInput.value);
+      hourly = monthlyPaidHours > 0 ? monthly / monthlyPaidHours : 0;
+      heroLabel.textContent = eligibleHoliday ? '환산 시급 (주휴수당 포함 기준)' : '환산 시급 (기본 근로 기준)';
+      heroValue.textContent = won(hourly);
+    }
+
+    const dailyPay = hourly * dailyH;
+    const weeklyBasePay = hourly * weeklyHours;
+    const weeklyHolidayPay = hourly * weeklyHolidayHours;
+
+    heroSub.textContent = `주 ${weeklyHours}시간 근무 · 월 유급 ${monthlyPaidHours}시간 기준`;
+    resDaily.textContent = won(dailyPay);
+    resWeeklyBase.textContent = won(weeklyBasePay);
+    resWeeklyHoliday.textContent = eligibleHoliday ? won(weeklyHolidayPay) : '해당 없음 (0원)';
+    resAnnual.textContent = won(monthly * 12);
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.mode;
+      modeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      hourlyField.hidden = mode !== 'hourToMonth';
+      monthlyField.hidden = mode !== 'monthToHour';
+      calculate();
+    });
+  });
+
+  document.querySelectorAll('[data-set-hour]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hourlyWageInput.value = parseInt(btn.dataset.setHour, 10).toLocaleString('ko-KR');
+      calculate();
+    });
+  });
+
+  document.querySelectorAll('[data-set-month]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      monthlyWageInput.value = parseInt(btn.dataset.setMonth, 10).toLocaleString('ko-KR');
+      calculate();
+    });
+  });
+
+  [hourlyWageInput, monthlyWageInput].forEach((el) => {
+    el.addEventListener('input', () => {
+      formatComma(el);
+      calculate();
+    });
+  });
+
+  [dailyHoursSelect, weeklyDaysSelect, includeHolidayChk].forEach((el) => {
+    el.addEventListener('change', calculate);
+  });
+
   copyBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText(resultBox.textContent)
-      .then(() => alert('결과가 클립보드에 복사되었습니다.'))
-      .catch(() => alert('복사에 실패했습니다.'));
+    const text = `${heroLabel.textContent}: ${heroValue.textContent}\n(${heroSub.textContent})\n일급: ${resDaily.textContent} / 주휴수당(주): ${resWeeklyHoliday.textContent} / 예상 연봉: ${resAnnual.textContent}`;
+    navigator.clipboard.writeText(text).then(() => {
+      window.Dozinavi.showToast('환산 결과가 복사되었습니다.');
+    });
   });
 
   calculate();
-
-  function calculate() {
-    const rate   = parseInt(hourlyWageInput.value.replace(/,/g,'')) || 0;
-    const salary = parseInt(monthlyWageInput.value.replace(/,/g,''))||0;
-    const hours  = parseInt(hourSelect.value,10) || 0;
-    const mins   = parseInt(minuteSelect.value,10) || 0;
-    const dailyHours = hours + mins/60;
-    const isWeekly = document.querySelector('input[name="daysMode"]:checked').value==='weekly';
-    const daysCount= isWeekly ? parseInt(weeklyDaysSelect.value,10) : parseInt(monthlyDaysSelect.value,10);
-    // 월급 기준 분모
-    const denom = isWeekly ? daysCount * WEEKS_PER_MONTH : daysCount;
-    let text = '';
-
-    if (document.querySelector('input[name="mode"]:checked').value === 'hourToMonth') {
-      // 시급→월급
-      let base = Math.floor(rate * dailyHours * denom);
-      // 주휴수당 적용 가능 여부
-      const weeklyTotalHours = dailyHours * (isWeekly ? daysCount : daysCount / WEEKS_PER_MONTH);
-      if (includeHolidayChk.checked && weeklyTotalHours >= 15) {
-        const holiday = Math.floor(rate * dailyHours * WEEKS_PER_MONTH);
-        const total = base + holiday;
-text = `💰 월급 (주휴포함): ₩${total.toLocaleString()}`;
- 
-      } else {
-        text = `💰 월급: ₩${base.toLocaleString()}`;
-      }
-    } else {
-      // 월급→시급
-      let perHour = denom>0 ? salary / denom : 0;
-      perHour = Math.floor(perHour);
-      text = `💰 시급: ₩${perHour.toLocaleString()}`;
-    }
-
-    resultBox.textContent = text;
-  }
 });

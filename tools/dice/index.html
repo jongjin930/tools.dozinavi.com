@@ -27,15 +27,16 @@
     gtag('js', new Date()); gtag('config', 'G-XMS35N4NDB');
   </script>
 
-  <!-- Pretendard -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="./style.css" />
+  <script src="../common/layout.js"></script>
 </head>
 <body>
-  <!-- 🏠 다른 도구 더 보기 (템플릿 규칙: body 직후) -->
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
-
   <header class="page-header">
     <h1>주사위 던지기</h1>
     <p class="subtitle">스테이지를 클릭하거나 아래 버튼으로 굴려보세요.</p>
@@ -83,10 +84,11 @@
     </section>
   </main>
 
-  <footer class="page-footer">
-    <p>ⓒ 2025 tools.dozinavi.com</p>
-  </footer>
-
   <script src="./script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.Dozinavi) window.Dozinavi.mountToolChrome('dice');
+    });
+  </script>
 </body>
 </html>

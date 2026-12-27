@@ -1,128 +1,120 @@
-body {
-  font-family: sans-serif;
-  background: #f4f4f4;
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
-
-header {
-  margin-top: 70px; /* 버튼과 겹치지 않도록 충분한 여백 확보 */
-  background: #fff;
-  padding: 1em;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  font-size: 1.5em;
-}
-
-#search {
-  margin: 1em auto;
-  padding: 0.5em;
-  width: 80%;
-  max-width: 400px;
-  font-size: 1em;
-}
-
-#categories {
+.em-search-wrap {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5em;
-  margin-bottom: 1em;
+  align-items: center;
 }
 
-.category {
-  background: #ddd;
-  padding: 0.4em 0.8em;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-.emoji-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1em;
-  padding: 1em;
-}
-
-.emoji-item {
-  font-size: 2em;
-  cursor: pointer;
-  background: white;
-  border-radius: 10px;
-  padding: 0.5em;
-  transition: transform 0.1s;
-}
-
-.emoji-item:hover {
-  transform: scale(1.2);
-}
-
-#copied {
-  margin-top: 1em;
-  font-size: 1em;
-  color: green;
-}
-
-/* ← 다른 도구 더 보기 버튼 */
-.home-button {
-  position: fixed;
-  top: 12px;            /* 상단에서 약간 내려오도록 여백 추가 */
-  left: 0;
-  right: 0;
-  margin: auto;
-  width: fit-content;
-  padding: 14px 24px;   /* 버튼 크기 확대 */
-  background-color: #0066cc;
-  color: white;
-  text-decoration: none;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 1.3em;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3); /* 진한 그림자 */
-  overflow: hidden;      /* shine 이펙트가 밖으로 넘치지 않도록 */
-  transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
-  z-index: 999;
-  position: fixed;
-}
-
-/* 호버 시 그림자 진하게 + 살짝 떠오름 */
-.home-button:hover {
-  background-color: #004999;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-}
-
-/* shine effect */
-.home-button::before {
-  content: "";
+.em-search-icon {
   position: absolute;
-  top: 0;
-  left: -75%;
-  width: 50%;
-  height: 100%;
-  background: rgba(255,255,255,0.4);
-  transform: skewX(-30deg);
-  animation: shine 3s infinite;
+  left: 14px;
+  color: var(--dn-text-muted);
+  pointer-events: none;
 }
 
-@keyframes shine {
-  0%   { left: -75%; }
-  50%  { left: 125%; }
-  100% { left: -75%; }
+.em-search-input {
+  padding-left: 42px;
 }
 
-@media (max-width: 600px) {
-  .home-button {
-    font-size: 1.1em;
-    padding: 10px 16px;
-    top: 10px;
+.em-recent-wrap {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--dn-radius-md);
+  background: var(--dn-surface-subtle);
+  border: 1px solid var(--dn-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.em-recent-wrap[hidden] {
+  display: none;
+}
+
+.em-recent-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--dn-text-muted);
+  white-space: nowrap;
+}
+
+.em-recent-list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.em-recent-list::-webkit-scrollbar {
+  display: none;
+}
+
+.em-categories {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.em-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.em-meta {
+  margin: 14px 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dn-text-muted);
+}
+
+.em-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .em-grid {
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
   }
 }
 
-/* 중앙 고정 레이아웃 */
-.container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 1em;
+.em-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: var(--dn-radius-md);
+  border: 1px solid var(--dn-border);
+  background: var(--dn-surface-subtle);
+  font-size: 1.65rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.em-btn:hover {
+  transform: scale(1.1);
+  border-color: var(--dn-primary);
+  background: var(--dn-primary-soft);
+}
+
+.em-btn:active {
+  transform: scale(0.95);
+}
+
+.em-recent-btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 6px;
+  font-size: 1.25rem;
+  border-radius: var(--dn-radius-sm);
+}
+
+.em-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--dn-text-muted);
+  font-size: 0.9rem;
 }

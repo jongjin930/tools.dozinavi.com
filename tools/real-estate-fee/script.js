@@ -1,203 +1,160 @@
-// script.js
 document.addEventListener('DOMContentLoaded', () => {
-  const typeBtns          = document.querySelectorAll('.type-btn');
-  const amountGroup       = document.getElementById('amount-group');
-  const monthlyGroup      = document.getElementById('monthly-group');
-  const amountInput       = document.getElementById('amount');
-  const amountReading     = document.getElementById('amount-reading');
-  const depositInput      = document.getElementById('deposit');
-  const depositReading    = document.getElementById('deposit-reading');
-  const monthlyInput      = document.getElementById('monthly');
-  const monthlyReading    = document.getElementById('monthly-reading');
-  const conversionDisplay = document.getElementById('conversion-display');
-  const rateInput         = document.getElementById('rate');
-  const editRateBtn       = document.getElementById('edit-rate-btn');
-  const calcBtn           = document.getElementById('calculate-btn');
-  const resultDiv         = document.getElementById('result');
+  window.Dozinavi.mountToolChrome('real-estate-fee');
 
-  let selectedType   = 'sale';
-  let isRateEditable = false;
+  const typeBtns = document.querySelectorAll('[data-type]');
+  const amountGroup = document.getElementById('amountGroup');
+  const monthlyGroup = document.getElementById('monthlyGroup');
+  const amountLabel = document.getElementById('amountLabel');
+  const amountInput = document.getElementById('amount');
+  const depositInput = document.getElementById('deposit');
+  const monthlyInput = document.getElementById('monthly');
+  const amountReading = document.getElementById('amountReading');
+  const depositReading = document.getElementById('depositReading');
+  const monthlyReading = document.getElementById('monthlyReading');
+  const manualRateChk = document.getElementById('manualRateChk');
+  const rateInput = document.getElementById('rateInput');
 
-  // 거래 유형 버튼 클릭
-  typeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      typeBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedType = btn.dataset.type;
+  const resFee = document.getElementById('resFee');
+  const resSub = document.getElementById('resSub');
+  const resBase = document.getElementById('resBase');
+  const resRate = document.getElementById('resRate');
+  const resCap = document.getElementById('resCap');
+  const resVat = document.getElementById('resVat');
+  const resTotal = document.getElementById('resTotal');
+  const copyBtn = document.getElementById('copyBtn');
 
-      if (selectedType === 'monthly') {
-        monthlyGroup.classList.remove('hidden');
-        amountGroup.classList.add('hidden');
-      } else {
-        monthlyGroup.classList.add('hidden');
-        amountGroup.classList.remove('hidden');
-      }
+  let txType = 'sale';
 
-      isRateEditable = false;
-      rateInput.disabled = true;
-      editRateBtn.textContent = '요율 수동 변경시 클릭';
-
-      clearResult();
-      recalcAll();
-    });
-  });
-
-  // 입력 시 콤마 및 한글 변환
-  function onInputChange(inputEl, readingEl) {
-    const num = inputEl.value.replace(/\D/g, '');
-    inputEl.value = formatNumber(num);
-    readingEl.textContent = num ? numberToKorean(num) + '원' : '';
-    recalcAll();
+  function parseNum(str) {
+    return parseInt(String(str || '').replace(/[^\d]/g, ''), 10) || 0;
   }
 
-  amountInput .addEventListener('input', () => onInputChange(amountInput, amountReading));
-  depositInput.addEventListener('input', () => onInputChange(depositInput, depositReading));
-  monthlyInput.addEventListener('input', () => onInputChange(monthlyInput, monthlyReading));
-
-  // 요율 수정 버튼
-  editRateBtn.addEventListener('click', () => {
-    isRateEditable = !isRateEditable;
-    rateInput.disabled = !isRateEditable;
-    editRateBtn.textContent = isRateEditable ? '요율 수정 하세요' : '요율 수동 변경시 클릭';
-    if (!isRateEditable) recalcRate();
-  });
-
-  // 계산 버튼
-  calcBtn.addEventListener('click', () => {
-    let base;
-
-    if (selectedType === 'monthly') {
-      const deposit = parseNumber(depositInput.value);
-      const monthly = parseNumber(monthlyInput.value);
-      if (!deposit) return alert('보증금을 입력하세요.');
-      if (!monthly) return alert('월세를 입력하세요.');
-
-      // ✅ 정확한 환산 공식 적용
-      base = deposit + Math.round(monthly * (100 / 12));
-    } else {
-      base = parseNumber(amountInput.value);
-      if (!base) return alert('거래 금액을 입력하세요.');
-    }
-
-    const rate = isRateEditable
-      ? (parseFloat(rateInput.value) / 100) || 0
-      : getRate(selectedType, base);
-
-    const fee = Math.round(base * rate);
-    showResult(base, rate, fee);
-  });
-
-  // 결과 출력
-  function showResult(base, rate, fee) {
-    resultDiv.innerHTML = `
-      💰 거래 금액(환산): ${formatNumber(String(base))}원<br/>
-      📊 최종 적용 요율: ${(rate*100).toFixed(2)}%<br/>
-      🧾 예상 중개 수수료: <strong>${formatNumber(String(fee))}원</strong><br/><br/>
-      <details>
-        <summary>🔍 수수료율 근거 법령·고시 보기</summary>
-        - 매매: 부동산 중개에 관한 법률 시행규칙 별표 1(제12조 관련)<br/>
-        - 전세·월세: 국토교통부 고시 제2024-000호<br/>
-      </details>
-      <p style="margin-top:8px; color:#555;">
-        ⚠️ 실제 수수료는 중개사와 협의 가능하며, 법적 상한선 기준으로 계산되었습니다.
-      </p>
-      <div style="margin-top:12px; text-align:right;">
-        <button id="reset-btn" class="calculate-btn">입력 초기화</button>
-      </div>
-    `;
-    resultDiv.classList.remove('hidden');
-    document.getElementById('reset-btn').addEventListener('click', () => {
-      amountInput.value = '';
-      depositInput.value = '';
-      monthlyInput.value = '';
-      amountReading.textContent = '';
-      depositReading.textContent = '';
-      monthlyReading.textContent = '';
-      conversionDisplay.textContent = '';
-      isRateEditable = false;
-      rateInput.disabled = true;
-      editRateBtn.textContent = '요율 수동 변경시 클릭';
-      clearResult();
-      recalcAll();
-    });
+  function won(n) {
+    return `${Math.round(n).toLocaleString('ko-KR')}원`;
   }
 
-  function clearResult() {
-    resultDiv.classList.add('hidden');
-    resultDiv.innerHTML = '';
+  function toKoreanMoney(num) {
+    if (!num) return '';
+    const eok = Math.floor(num / 100000000);
+    const man = Math.floor((num % 100000000) / 10000);
+    const rest = num % 10000;
+    const parts = [];
+    if (eok) parts.push(`${eok.toLocaleString('ko-KR')}억`);
+    if (man) parts.push(`${man.toLocaleString('ko-KR')}만`);
+    if (rest) parts.push(`${rest.toLocaleString('ko-KR')}`);
+    return `${parts.join(' ')}원`;
   }
 
-  // 자동 요율/환산 계산
-  function recalcAll() {
-    updateConversion();
-    if (!isRateEditable) recalcRate();
-  }
-
-  function recalcRate() {
-    const base = selectedType === 'monthly'
-      ? parseNumber(depositInput.value) + Math.round(parseNumber(monthlyInput.value) * (100 / 12))
-      : parseNumber(amountInput.value);
-    const r = getRate(selectedType, base || 0);
-    rateInput.value = (r * 100).toFixed(2);
-  }
-
-  function updateConversion() {
-    if (selectedType === 'monthly') {
-      const deposit = parseNumber(depositInput.value);
-      const monthly = parseNumber(monthlyInput.value);
-      if (deposit || monthly) {
-        const conv = deposit + Math.round(monthly * (100 / 12));
-        conversionDisplay.textContent = '환산 보증금: ' + formatNumber(conv.toString()) + '원';
-      } else {
-        conversionDisplay.textContent = '';
-      }
-    }
-  }
-
-  function getRate(type, val) {
+  // 현행 주택 중개보수 상한요율 및 한도액 (공인중개사법 시행규칙)
+  function getLegalRateAndCap(type, amount) {
     if (type === 'sale') {
-      if (val < 50000000) return 0.006;
-      if (val < 200000000) return 0.005;
-      if (val < 600000000) return 0.004;
-      if (val < 900000000) return 0.005;
-      return 0.009;
+      if (amount < 50000000) return { rate: 0.006, cap: 250000 };
+      if (amount < 200000000) return { rate: 0.005, cap: 800000 };
+      if (amount < 900000000) return { rate: 0.004, cap: null };
+      if (amount < 1200000000) return { rate: 0.005, cap: null };
+      if (amount < 1500000000) return { rate: 0.006, cap: null };
+      return { rate: 0.007, cap: null };
+    }
+    // 전세 / 월세 (임대차)
+    if (amount < 50000000) return { rate: 0.005, cap: 200000 };
+    if (amount < 100000000) return { rate: 0.004, cap: 300000 };
+    if (amount < 600000000) return { rate: 0.003, cap: null };
+    if (amount < 1200000000) return { rate: 0.004, cap: null };
+    if (amount < 1500000000) return { rate: 0.005, cap: null };
+    return { rate: 0.006, cap: null };
+  }
+
+  function calculate() {
+    let base = 0;
+    if (txType === 'monthly') {
+      const dep = parseNum(depositInput.value);
+      const mon = parseNum(monthlyInput.value);
+      depositReading.textContent = toKoreanMoney(dep);
+      monthlyReading.textContent = toKoreanMoney(mon);
+      const temp = dep + mon * 100;
+      base = temp < 50000000 ? dep + mon * 70 : temp;
     } else {
-      if (val < 50000000) return 0.005;
-      if (val < 200000000) return 0.004;
-      if (val < 900000000) return 0.003;
-      return 0.008;
+      base = parseNum(amountInput.value);
+      amountReading.textContent = toKoreanMoney(base);
     }
+
+    const legal = getLegalRateAndCap(txType, base);
+    if (!manualRateChk.checked) {
+      rateInput.value = (legal.rate * 100).toFixed(2);
+    }
+
+    const appliedRate = manualRateChk.checked
+      ? (parseFloat(rateInput.value) || 0) / 100
+      : legal.rate;
+
+    let fee = Math.round(base * appliedRate);
+    const capApplied = !manualRateChk.checked && legal.cap !== null && fee > legal.cap;
+    if (capApplied) fee = legal.cap;
+
+    const vat = Math.round(fee * 0.1);
+    const total = fee + vat;
+
+    resFee.textContent = won(fee);
+    resSub.textContent = `적용 요율 ${(appliedRate * 100).toFixed(2)}%${capApplied ? ' (한도액 적용)' : ''} · 부가세 포함 ${won(total)}`;
+    resBase.textContent = won(base);
+    resRate.textContent = `${(appliedRate * 100).toFixed(2)}%`;
+    resCap.textContent = !manualRateChk.checked && legal.cap ? won(legal.cap) : '한도 없음';
+    resVat.textContent = won(vat);
+    resTotal.textContent = won(total);
   }
 
-  function numberToKorean(numStr) {
-    const units = ['', '만', '억', '조'];
-    let num = parseInt(numStr, 10);
-    let result = '';
-    for (let i = 0; i < units.length; i++) {
-      const part = num % 10000;
-      if (part) result = simpleRead(part) + units[i] + result;
-      num = Math.floor(num / 10000);
-    }
-    return result || '영';
-  }
-
-  function simpleRead(num) {
-    const han  = ['', '일','이','삼','사','오','육','칠','팔','구'];
-    const unit = ['','십','백','천'];
-    let str = '';
-    String(num).padStart(4,'0').split('').map(Number).forEach((d,i) => {
-      if (d) str += han[d] + unit[3-i];
+  typeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      txType = btn.dataset.type;
+      typeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      amountGroup.hidden = txType === 'monthly';
+      monthlyGroup.hidden = txType !== 'monthly';
+      if (txType === 'sale') amountLabel.textContent = '매매가';
+      if (txType === 'jeonse') amountLabel.textContent = '전세 보증금';
+      calculate();
     });
-    return str;
-  }
+  });
 
-  function formatNumber(n) {
-    return n.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-  function parseNumber(s) {
-    return parseInt(s.replace(/,/g, ''), 10) || 0;
-  }
+  [amountInput, depositInput, monthlyInput].forEach((el) => {
+    el.addEventListener('input', () => {
+      const n = parseNum(el.value);
+      el.value = n ? n.toLocaleString('ko-KR') : '';
+      calculate();
+    });
+  });
 
-  // 초기 세팅
-  recalcAll();
+  document.querySelectorAll('[data-add-amt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = parseNum(amountInput.value) + parseInt(btn.dataset.addAmt, 10);
+      amountInput.value = next.toLocaleString('ko-KR');
+      calculate();
+    });
+  });
+
+  document.querySelector('[data-clear-amt]').addEventListener('click', () => {
+    amountInput.value = '';
+    calculate();
+    amountInput.focus();
+  });
+
+  manualRateChk.addEventListener('change', () => {
+    rateInput.disabled = !manualRateChk.checked;
+    calculate();
+  });
+
+  rateInput.addEventListener('input', calculate);
+
+  copyBtn.addEventListener('click', () => {
+    const label = txType === 'sale' ? '매매' : txType === 'jeonse' ? '전세' : '월세';
+    const text = `[부동산 중개수수료 계산 결과 (${label})]\n기준 거래금액: ${resBase.textContent}\n적용 요율: ${resRate.textContent}\n중개수수료(부가세 별도): ${resFee.textContent}\n부가세(10%): ${resVat.textContent}\n합계(부가세 포함): ${resTotal.textContent}`;
+    navigator.clipboard.writeText(text).then(() => {
+      window.Dozinavi.showToast('중개수수료 결과가 복사되었습니다.');
+    });
+  });
+
+  calculate();
 });

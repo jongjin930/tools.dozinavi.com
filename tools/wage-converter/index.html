@@ -1,78 +1,126 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="시급/월급 변환기 – 시급과 월급을 상호 변환하고, 선택적으로 주휴수당을 계산할 수 있는 도구입니다.">
-  <meta property="og:title" content="시급/월급 변환기 - 도지나비 실용 웹도구">
-  <meta property="og:description" content="시급과 월급을 상호 변환하고 주휴수당 포함 여부를 선택할 수 있는 도구입니다.">
-  <meta property="og:url" content="https://tools.dozinavi.com/wage-converter">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://tools.dozinavi.com/assets/og-image/wage-converter.png">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 시급·월급 변환기 | Dozinavi</title>
+  <meta name="description" content="2027년 최저시급 10,700원 기준 시급과 월급을 상호 변환하고 주휴수당 포함 급여를 실시간 계산하세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 시급·월급 변환기 | Dozinavi" />
+  <meta property="og:description" content="시급과 월급을 주휴수당 포함 여부와 함께 간편하게 상호 환산합니다." />
+  <meta property="og:url" content="https://tools.dozinavi.com/wage-converter/" />
 
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
 
-  gtag('config', 'G-XMS35N4NDB');
-</script>
-
-  <title>시급/월급 변환기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
-  <div class="container">
-    <h1>시급/월급 변환기</h1>
-    <div class="converter">
-      <div class="direction">
-        <label><input type="radio" name="mode" value="hourToMonth" checked> 시급 → 월급</label>
-        <label><input type="radio" name="mode" value="monthToHour"> 월급 → 시급</label>
-      </div>
-      <div class="inputs">
-        <label id="hourlyLabel">시급 (원):
-          <input type="text" id="hourlyWage" value="10,030" min="0">
-        </label>
-        <label id="monthlyLabel" style="display:none;">월급 (원):
-          <input type="text" id="monthlyWage" value="2,096,270" min="0">
-        </label>
-        <div class="time-input">
-          <label>근무시간:
-            <select id="hourSelect"></select> 시
-            <select id="minuteSelect"></select> 분
-          </label>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>2027 시급·월급 변환기</h1>
+      <p>2027년 최저시급 <strong>10,700원</strong>(월 209시간 <strong>2,236,300원</strong>) 기준으로 시급과 월급을 양방향 환산합니다.</p>
+    </section>
+
+    <div class="dn-calc-grid">
+      <section class="dn-card">
+        <div class="dn-seg-control" role="tablist" aria-label="변환 방향">
+          <button type="button" class="dn-seg-btn active" data-mode="hourToMonth" role="tab" aria-selected="true">시급 → 월급</button>
+          <button type="button" class="dn-seg-btn" data-mode="monthToHour" role="tab" aria-selected="false">월급 → 시급</button>
         </div>
-        <div class="days-mode">
-          <label><input type="radio" name="daysMode" value="weekly" checked> 주당 근무일수
-            <select id="weeklyDaysSelect"></select> 일
-          </label>
-          <label><input type="radio" name="daysMode" value="monthly"> 월 근무일수
-            <select id="monthlyDaysSelect" disabled></select> 일
-          </label>
+
+        <div id="hourlyField" class="dn-field">
+          <div class="dn-field-label">
+            <label for="hourlyWage">시급</label>
+            <span class="dn-field-hint">2027 최저 10,700원</span>
+          </div>
+          <div class="dn-input-unit-wrap">
+            <input type="text" id="hourlyWage" inputmode="numeric" class="dn-input" value="10,700" />
+            <span class="dn-input-unit">원</span>
+          </div>
+          <div class="dn-quick-btns">
+            <button type="button" class="dn-quick-btn" data-set-hour="10700">2027 최저 (10,700)</button>
+            <button type="button" class="dn-quick-btn" data-set-hour="12000">12,000원</button>
+            <button type="button" class="dn-quick-btn" data-set-hour="15000">15,000원</button>
+          </div>
         </div>
-        <label class="checkbox-highlight">
-          <input type="checkbox" id="includeHoliday">
-          주휴수당 포함 (주당 소정근로시간 ≥ 15시간 시 적용)
+
+        <div id="monthlyField" class="dn-field" hidden>
+          <div class="dn-field-label">
+            <label for="monthlyWage">월급</label>
+            <span class="dn-field-hint">2027 최저 2,236,300원</span>
+          </div>
+          <div class="dn-input-unit-wrap">
+            <input type="text" id="monthlyWage" inputmode="numeric" class="dn-input" value="2,236,300" />
+            <span class="dn-input-unit">원</span>
+          </div>
+          <div class="dn-quick-btns">
+            <button type="button" class="dn-quick-btn" data-set-month="2236300">2027 최저월급</button>
+            <button type="button" class="dn-quick-btn" data-set-month="2500000">250만원</button>
+            <button type="button" class="dn-quick-btn" data-set-month="3000000">300만원</button>
+          </div>
+        </div>
+
+        <div class="wc-row-2">
+          <div class="dn-field">
+            <label class="dn-field-label" for="dailyHours">1일 근무시간</label>
+            <select id="dailyHours" class="dn-select"></select>
+          </div>
+          <div class="dn-field">
+            <label class="dn-field-label" for="weeklyDays">주 근무일수</label>
+            <select id="weeklyDays" class="dn-select"></select>
+          </div>
+        </div>
+
+        <label class="dn-check-label wc-holiday-check">
+          <input type="checkbox" id="includeHoliday" checked />
+          <span>주휴수당 포함 (주 15시간 이상 근무 시 적용)</span>
         </label>
-      </div>
-      <div class="results">
-        <h2>계산 결과</h2>
-        <div id="resultBox">결과가 여기에 표시됩니다.</div>
-        <button id="copyBtn">📋 복사하기</button>
-      </div>
+      </section>
+
+      <section class="dn-card dn-result-panel" aria-live="polite">
+        <div class="dn-result-hero">
+          <div class="dn-result-hero-label" id="heroLabel">예상 월급 (주휴수당 포함)</div>
+          <div class="dn-result-hero-value" id="heroValue">0원</div>
+          <div class="dn-result-hero-sub" id="heroSub">주 40시간 · 월 환산 209시간</div>
+        </div>
+
+        <div class="dn-result-list">
+          <div class="dn-result-row"><span>일급</span><strong id="resDaily">0원</strong></div>
+          <div class="dn-result-row"><span>주급 (기본)</span><strong id="resWeeklyBase">0원</strong></div>
+          <div class="dn-result-row"><span>주휴수당 (주)</span><strong id="resWeeklyHoliday">0원</strong></div>
+          <div class="dn-result-row"><span>예상 연봉 (12개월)</span><strong id="resAnnual">0원</strong></div>
+        </div>
+
+        <div class="dn-action-bar wc-actions">
+          <button type="button" id="copyBtn" class="dn-btn dn-btn-primary wc-full-btn">
+            <span class="material-symbols-outlined">content_copy</span>결과 복사
+          </button>
+        </div>
+      </section>
     </div>
 
-    <div class="notice">
-      <h2>법적 근거 및 주의사항</h2>
-      <p>Fact: <strong>근로기준법 제55조(휴일)</strong>에 따라 1주간 소정근로시간을 평균하여 15시간 미만인 근로자에게는 주휴수당 규정이 적용되지 않습니다.</p>
-      <p>Fact: 2025년 최저시급 <strong>₩10,030</strong> 기준, 일일 8시간 근무 시 1일분 주휴수당은 <strong>₩10,030 × 8 = ₩80,240</strong> 입니다.</p>
-      <p>※ 이 계산기는 <strong>참고용</strong>입니다. 실제 급여 산정 시 근로계약서, 세금·보험료 등을 모두 고려하십시오.</p>
+    <div class="dn-notice-box">
+      <strong>법적 기준 (2027년)</strong>: 근로기준법 제55조에 따라 1주 소정근로시간이 15시간 이상이고 개근한 근로자에게 유급 주휴수당이 지급됩니다. 월 환산 주수는 <strong>365 ÷ 7 ÷ 12 ≈ 4.345주</strong>(주 40시간 + 주휴 8시간 = 월 209시간) 기준입니다.
     </div>
-  </div>
-<script src="script.js"></script>  
+  </main>
+
+  <script src="script.js"></script>
 </body>
+
 </html>

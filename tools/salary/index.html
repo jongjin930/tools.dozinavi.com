@@ -1,130 +1,132 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>2025년 월급 실수령액 계산기</title>
-  <meta name="description" content="2025년 기준 최신 4대 보험 및 소득세율을 반영한 월급 실수령액 계산기입니다.">
-  <!-- Open Graph -->
-  <meta property="og:title" content="2025년 월급 실수령액 계산기"/>
-  <meta property="og:description" content="실수령액, 국민연금, 건강보험, 소득세 등 항목별 계산 결과를 확인하세요."/>
-  <!-- Analytics Placeholder -->
-  <!-- <script src="https://www.googletagmanager.com/gtag/js?id=UA-XXXXXX-X" async></script> -->
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027년 월급 실수령액 계산기 | Dozinavi</title>
+  <meta name="description" content="2027년 최신 4대 보험 요율(국민연금 5.0%, 건강보험 3.595%, 장기요양 13.90%, 고용보험 0.9%)과 소득세를 반영한 연봉·월급 실수령액 계산기입니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027년 월급 실수령액 계산기 | Dozinavi" />
+  <meta property="og:description" content="2027년 기준 세후 월급 실수령액과 4대보험·소득세 공제 내역을 즉시 확인하세요." />
+  <meta property="og:url" content="https://tools.dozinavi.com/salary/" />
 
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
 
-  gtag('config', 'G-XMS35N4NDB');
-</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>2027년 월급 실수령액 계산기</h1>
+      <p>2027년 최신 4대 보험 요율과 근로소득세를 반영해 연봉·월급 기준 세후 실수령액을 즉시 계산합니다.</p>
+    </section>
 
-  <div class="container">
-    <h1>2025년 월급 실수령액 계산기</h1>
+    <div class="dn-calc-grid">
+      <!-- Input Card -->
+      <section class="dn-card">
+        <div class="dn-seg-control" role="tablist" aria-label="입력 기준">
+          <button type="button" class="dn-seg-btn active" data-basis="monthly" role="tab" aria-selected="true">월급 기준</button>
+          <button type="button" class="dn-seg-btn" data-basis="annual" role="tab" aria-selected="false">연봉 기준</button>
+        </div>
 
-    <!-- 모드 전환 -->
-    <div class="mode-switch" role="tablist">
-      <button id="btn-simple" class="active" role="tab" aria-selected="true">일반 계산</button>
-      <button id="btn-detailed" role="tab" aria-selected="false">상세 계산</button>
+        <div class="dn-field">
+          <div class="dn-field-label">
+            <label for="incomeInput" id="incomeLabel">세전 월급</label>
+            <span class="dn-field-hint" id="incomeHint">비과세 포함 총액</span>
+          </div>
+          <div class="dn-input-unit-wrap">
+            <input type="text" id="incomeInput" inputmode="numeric" class="dn-input" value="3,000,000" placeholder="예: 3,000,000" />
+            <span class="dn-input-unit">원</span>
+          </div>
+          <div class="dn-quick-btns" id="quickIncomeBtns">
+            <button type="button" class="dn-quick-btn" data-set="2236300">2027 최저월급</button>
+            <button type="button" class="dn-quick-btn" data-add="100000">+10만</button>
+            <button type="button" class="dn-quick-btn" data-add="500000">+50만</button>
+            <button type="button" class="dn-quick-btn" data-add="1000000">+100만</button>
+          </div>
+        </div>
+
+        <div class="dn-field">
+          <div class="dn-field-label">
+            <label for="nonTaxInput">월 비과세액 (식대 등)</label>
+            <span class="dn-field-hint">일반적으로 식대 월 20만원</span>
+          </div>
+          <div class="dn-input-unit-wrap">
+            <input type="text" id="nonTaxInput" inputmode="numeric" class="dn-input" value="200,000" placeholder="0" />
+            <span class="dn-input-unit">원</span>
+          </div>
+        </div>
+
+        <div class="sal-row-2">
+          <div class="dn-field">
+            <label class="dn-field-label" for="familyInput">부양가족 수 (본인 포함)</label>
+            <input type="number" id="familyInput" inputmode="numeric" class="dn-input" value="1" min="1" max="20" />
+          </div>
+          <div class="dn-field">
+            <label class="dn-field-label" for="childrenInput">8~20세 자녀 수</label>
+            <input type="number" id="childrenInput" inputmode="numeric" class="dn-input" value="0" min="0" max="15" />
+          </div>
+        </div>
+
+        <details class="sal-details">
+          <summary>4대보험 세부 적용 설정</summary>
+          <div class="dn-check-grid sal-checks">
+            <label class="dn-check-label"><input type="checkbox" id="chkPension" checked /> 국민연금 (5.0%)</label>
+            <label class="dn-check-label"><input type="checkbox" id="chkHealth" checked /> 건강보험 (3.595%)</label>
+            <label class="dn-check-label"><input type="checkbox" id="chkCare" checked /> 장기요양 (13.90%)</label>
+            <label class="dn-check-label"><input type="checkbox" id="chkEmp" checked /> 고용보험 (0.9%)</label>
+          </div>
+        </details>
+      </section>
+
+      <!-- Result Card -->
+      <section class="dn-card dn-result-panel" aria-live="polite">
+        <div class="dn-result-hero">
+          <div class="dn-result-hero-label">예상 월 실수령액 (세후)</div>
+          <div class="dn-result-hero-value" id="resNet">0원</div>
+          <div class="dn-result-hero-sub" id="resSub">세전 월급 0원 · 공제율 0.0%</div>
+        </div>
+
+        <div class="dn-result-list">
+          <div class="dn-result-row"><span>국민연금 (5.0%)</span><strong id="resPension">0원</strong></div>
+          <div class="dn-result-row"><span>건강보험 (3.595%)</span><strong id="resHealth">0원</strong></div>
+          <div class="dn-result-row"><span>장기요양보험 (건보료×13.90%)</span><strong id="resCare">0원</strong></div>
+          <div class="dn-result-row"><span>고용보험 (0.9%)</span><strong id="resEmp">0원</strong></div>
+          <div class="dn-result-row"><span>근로소득세</span><strong id="resIncomeTax">0원</strong></div>
+          <div class="dn-result-row"><span>지방소득세 (소득세×10%)</span><strong id="resLocalTax">0원</strong></div>
+          <div class="dn-result-row total"><span>공제액 합계</span><strong id="resTotalDed">0원</strong></div>
+        </div>
+
+        <div class="dn-action-bar sal-result-actions">
+          <button type="button" id="copyBtn" class="dn-btn dn-btn-primary sal-full-btn">
+            <span class="material-symbols-outlined">content_copy</span>계산 결과 복사
+          </button>
+        </div>
+      </section>
     </div>
 
-    <!-- 일반 계산 폼 -->
-    <div id="section-simple" class="section active" role="tabpanel">
-      <div class="form-group">
-        <label for="simple-income">월 총급여 (세전)<span class="tooltip" title="비과세 제외 전 월급 총액">ⓘ</span></label>
-        <input type="text" id="simple-income" class="thousands" placeholder="예: 3,000,000" aria-required="true"/>
-        <span class="error" id="error-simple-income"></span>
-      </div>
-      <div class="form-group">
-        <label for="simple-family">부양가족 수<span class="tooltip" title="본인 제외 인원">ⓘ</span></label>
-        <input type="number" id="simple-family" value="1" min="1"/>
-      </div>
-      <div class="form-group">
-        <label for="simple-children">자녀 수<span class="tooltip" title="8세 이상 ~ 20세 이하 자녀 대상">ⓘ</span></label>
-        <input type="number" id="simple-children" value="0" min="0"/>
-      </div>
-      <button id="calc-simple" class="calc-btn">계산하기</button>
+    <div class="dn-notice-box">
+      <strong>2027년 적용 기준 안내</strong>: 국민연금 근로자 5.0%(기준소득월액 하한 39만~상한 637만원 반영), 건강보험 근로자 3.595%, 장기요양보험(건강보험료의 13.90%), 고용보험 근로자 0.9%, 국세청 간이세액 추정 기준입니다. 실제 급여명세서와 소액 차이가 발생할 수 있습니다.
     </div>
-
-    <!-- 상세 계산 폼 -->
-    <div id="section-detailed" class="section" role="tabpanel">
-      <div class="form-group">
-        <label for="detailed-income">월 총급여 (세전)<span class="tooltip" title="비과세 제외 전 월급 총액">ⓘ</span></label>
-        <input type="text" id="detailed-income" class="thousands" placeholder="예: 3,000,000" aria-required="true"/>
-        <span class="error" id="error-detailed-income"></span>
-      </div>
-      <div class="form-group">
-        <label for="detailed-nontax">비과세 소득<span class="tooltip" title="식대·교통비 등 비과세 항목">ⓘ</span></label>
-        <input type="text" id="detailed-nontax" class="thousands" placeholder="예: 100,000"/>
-      </div>
-      <div class="form-group">
-        <label for="detailed-family">부양가족 수<span class="tooltip" title="본인 제외 인원">ⓘ</span></label>
-        <input type="number" id="detailed-family" value="1" min="1"/>
-      </div>
-      <div class="form-group">
-        <label for="detailed-children">자녀 수<span class="tooltip" title="8세 이상 ~ 20세 이하 자녀 대상">ⓘ</span></label>
-        <input type="number" id="detailed-children" value="0" min="0"/>
-      </div>
-
-      <!-- 4대보험 가입 여부 -->
-      <fieldset class="group">
-        <legend>4대보험 가입 여부</legend>
-        <label><input type="checkbox" id="chk-pension" checked/> 국민연금</label>
-        <label><input type="checkbox" id="chk-health" checked/> 건강보험</label>
-        <label><input type="checkbox" id="chk-care" checked/> 장기요양보험</label>
-        <label><input type="checkbox" id="chk-emp" checked/> 고용보험</label>
-      </fieldset>
-
-      <!-- 추가 정보 -->
-      <fieldset class="group">
-        <legend>추가 정보</legend>
-        <label><input type="checkbox" id="chk-disabled"/> 장애인 여부</label>
-        <label for="sel-region">가입 유형</label>
-        <select id="sel-region">
-          <option value="직장가입자">직장가입자</option>
-          <option value="지역가입자">지역가입자</option>
-        </select>
-      </fieldset>
-
-      <button id="calc-detailed" class="calc-btn">계산하기</button>
-    </div>
-
-    <!-- 결과 영역 -->
-    <div id="result" class="result-box hidden" role="status" aria-live="polite">
-      <h2>계산 결과</h2>
-      <div class="item"><span>국민연금</span><span id="resPension">-</span>원</div>
-      <div class="item"><span>건강보험</span><span id="resHealth">-</span>원</div>
-      <div class="item"><span>장기요양보험</span><span id="resCare">-</span>원</div>
-      <div class="item"><span>고용보험</span><span id="resEmp">-</span>원</div>
-      <div class="item"><span>소득세</span><span id="resIncomeTax">-</span>원</div>
-      <div class="item"><span>지방소득세</span><span id="resLocalTax">-</span>원</div>
-      <div class="item"><span>자녀 세액공제</span><span id="resChildCredit">-</span>원</div>
-      <div class="net"><strong>실수령액</strong> <span id="resNet">-</span>원</div>
-    </div>
-
-    <!-- 출처 안내 -->
-    <div class="footer">
-      <h3>계산식 근거 (2025년 기준)</h3>
-      <ul>
-        <li>국민연금: 과세소득 × 4.5% (소득월액 390,000원~6,170,000원)</li>
-        <li>건강보험: 과세소득 × 3.545%</li>
-        <li>장기요양보험: 건강보험료 × 12.95%</li>
-        <li>고용보험: 과세소득 × 0.9%</li>
-        <li>소득세: 국세청 누진세율 (연간 → 월 환산)</li>
-        <li>지방소득세: 소득세의 10%</li>
-        <li>자녀세액공제: 첫째 250,000원, 둘째 300,000원, 셋째 이후 400,000원</li>
-      </ul>
-      <p>※ 체크박스·선택 입력은 계산에 반영되며, 실제 원천징수액과 차이가 날 수 있습니다.</p>
-    </div>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
+
 </html>

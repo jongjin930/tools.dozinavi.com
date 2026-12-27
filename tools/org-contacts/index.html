@@ -1,62 +1,93 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>전국 관공서 전화번호 조회 | DoziNavi</title>
-  <meta name="description" content="전국 주민센터, 시·군·구청, 교육청 등 공공기관 전화번호를 검색해보세요." />
-  <meta property="og:title" content="전국 관공서 전화번호 조회 | DoziNavi" />
-  <meta property="og:description" content="공공기관명을 검색하면 전화번호와 주소를 바로 확인하고 복사할 수 있습니다." />
-  <meta property="og:image" content="https://tools.dozinavi.com/assets/og-default.jpg" />
+  <title>전국 관공서 전화번호 조회 | Dozinavi</title>
+  <meta name="description" content="전국 주민센터, 행정복지센터, 시청, 구청, 교육청 등 공공기관 전화번호와 도로명주소를 빠르게 검색하고 바로 전화하거나 복사하세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="전국 관공서 전화번호 조회 | Dozinavi" />
+  <meta property="og:description" content="공공기관명·주소·전화번호로 전국 관공서를 즉시 검색하고 원터치 전화걸기·복사하세요." />
   <meta property="og:url" content="https://tools.dozinavi.com/org-contacts/" />
 
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>전국 관공서 전화번호 조회</h1>
+      <p>주민센터, 행정복지센터, 시·군·구청, 교육청 등 전국 공공기관 연락처와 주소를 띄어쓰기 없이도 빠르게 검색합니다.</p>
+    </section>
 
-  <div class="container">
-    <h1>📞 전국 관공서 전화번호 조회</h1>
-    <p class="description">
-      주민센터, 시·군·구청, 교육청 등 전국 공공기관을 검색해보세요.<br />
-      <strong>예: 역삼동 주민센터, 수원시 교육청, 02-1234-5678</strong><br />
-      띄어쓰기나 붙여쓰기 모두 가능합니다. 검색어 입력 시 자동으로 결과가 나옵니다.
-    </p>
+    <section class="dn-card">
+      <div class="oc-search-wrap">
+        <span class="material-symbols-outlined oc-search-icon" aria-hidden="true">search</span>
+        <input type="search" id="searchInput" class="dn-input oc-search-input"
+          placeholder="기관명, 동 이름, 주소, 전화번호 검색 (예: 역삼동 주민센터, 수원시청)" autocomplete="off" disabled />
+        <button type="button" id="clearSearchBtn" class="oc-clear-btn" hidden aria-label="검색어 지우기">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
 
-    <input type="text" id="searchInput" placeholder="기관명, 주소, 전화번호 등으로 검색" />
+      <div class="oc-quick-row">
+        <span id="statusBadge" class="oc-status">공공기관 데이터 불러오는 중...</span>
+        <div class="dn-quick-btns oc-samples">
+          <button type="button" class="dn-quick-btn" data-sample="역삼">역삼</button>
+          <button type="button" class="dn-quick-btn" data-sample="강남구청">강남구청</button>
+          <button type="button" class="dn-quick-btn" data-sample="수원시 교육청">수원시 교육청</button>
+          <button type="button" class="dn-quick-btn" data-sample="행정복지센터">행정복지센터</button>
+        </div>
+      </div>
 
-    <div class="table-wrapper">
-      <table id="contactsTable">
-        <thead>
-          <tr>
-            <th>기관명</th>
-            <th>분류</th>
-            <th>전화번호</th>
-            <th>주소</th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- script.js에서 동적으로 삽입됨 -->
-        </tbody>
-      </table>
-    </div>
+      <div id="resultMeta" class="oc-meta tabular-nums" hidden></div>
 
-    <div id="toast">복사되었습니다</div>
-  </div>
+      <!-- Desktop Table View -->
+      <div id="tableWrap" class="dn-table-wrap oc-desktop-view" hidden>
+        <table class="dn-table oc-table">
+          <thead>
+            <tr>
+              <th>기관명</th>
+              <th>분류</th>
+              <th>전화번호</th>
+              <th>도로명주소</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
 
-  <footer>ⓒ 2025 도지나비 - 실용 웹도구 모음</footer>
+      <!-- Mobile Card View -->
+      <div id="cardList" class="oc-mobile-view" hidden></div>
+
+      <div id="emptyMsg" class="oc-empty">
+        검색어를 입력하면 전국 공공기관 전화번호와 주소가 즉시 표시됩니다.
+      </div>
+
+      <div id="moreWrap" class="oc-more" hidden>
+        <button type="button" id="loadMoreBtn" class="dn-btn dn-btn-secondary">30개 더보기</button>
+      </div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>
+
 </html>

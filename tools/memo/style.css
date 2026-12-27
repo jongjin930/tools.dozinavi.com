@@ -633,10 +633,17 @@ textarea#memoArea:focus {
 /* 태블릿 & 모바일 반응형 */
 @media (max-width: 960px) {
   .container {
-    grid-template-columns: 1fr;
-    width: 96%;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    padding: 0 14px;
     margin: 14px auto 24px;
     gap: 16px;
+  }
+
+  .editor-panel,
+  .sidebar-panel {
+    min-width: 0;
+    width: 100%;
   }
 
   .sidebar-panel {
@@ -707,5 +714,21 @@ textarea#memoArea:focus {
   .button-group #saveBtn,
   .button-group #downloadBtn {
     grid-column: span 1;
+  }
+}
+
+/* Dozinavi shared header integration */
+.memo-toolbar {
+  max-width: 1180px;
+  width: 100%;
+  margin: 14px auto 0;
+  padding: 0 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .memo-toolbar {
+    padding: 0 12px;
   }
 }

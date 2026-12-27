@@ -1,0 +1,9 @@
+# Only track deployable site files (tools/, netlify.toml, .gitignore)
+/*
+!.gitignore
+!netlify.toml
+!tools/
+
+# Exclude unfinished prototypes
+tools/yg720/
+tools/tax-preview/

@@ -1,77 +1,102 @@
-const inputEl = document.getElementById("inputText");
-const outputEl = document.getElementById("outputText");
+document.addEventListener('DOMContentLoaded', () => {
+  window.Dozinavi.mountToolChrome('case-converter');
 
-const buttons = {
-  upper: document.getElementById("upperBtn"),
-  lower: document.getElementById("lowerBtn"),
-  cap: document.getElementById("capBtn"),
-  toggle: document.getElementById("toggleBtn")
-};
+  const inputEl = document.getElementById('inputText');
+  const outputEl = document.getElementById('outputText');
+  const modeBadge = document.getElementById('modeBadge');
+  const modeBtns = document.querySelectorAll('[data-mode]');
+  const copyBtn = document.getElementById('copyBtn');
+  const applyBtn = document.getElementById('applyBtn');
+  const clearBtn = document.getElementById('clearBtn');
 
-function toggleState(buttonKey) {
-  const clickedBtn = buttons[buttonKey];
-  const isActive = clickedBtn.classList.contains("active");
+  let currentMode = 'upper';
 
-  // 모든 버튼 초기화
-  Object.values(buttons).forEach(btn => {
-    btn.classList.remove("active");
-    btn.classList.add("inactive");
+  function splitWords(str) {
+    return str
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/[_\-]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function convertLine(line, mode) {
+    if (!line) return '';
+    switch (mode) {
+      case 'upper':
+        return line.toUpperCase();
+      case 'lower':
+        return line.toLowerCase();
+      case 'sentence':
+        return line
+          .toLowerCase()
+          .replace(/(^\s*|[.!?]\s+)([a-z])/g, (_, lead, ch) => lead + ch.toUpperCase());
+      case 'title':
+        return line
+          .toLowerCase()
+          .replace(/\b([a-z])/g, (ch) => ch.toUpperCase());
+      case 'camel': {
+        const words = splitWords(line.toLowerCase());
+        return words
+          .map((w, i) => (i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+          .join('');
+      }
+      case 'snake':
+        return splitWords(line.toLowerCase()).join('_');
+      case 'kebab':
+        return splitWords(line.toLowerCase()).join('-');
+      case 'toggle':
+        return [...line]
+          .map((ch) => (ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()))
+          .join('');
+      default:
+        return line;
+    }
+  }
+
+  function update() {
+    const text = inputEl.value;
+    if (['camel', 'snake', 'kebab'].includes(currentMode)) {
+      outputEl.value = text
+        .split('\n')
+        .map((line) => convertLine(line, currentMode))
+        .join('\n');
+    } else {
+      outputEl.value = convertLine(text, currentMode);
+    }
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentMode = btn.dataset.mode;
+      modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      modeBadge.textContent = btn.textContent;
+      update();
+    });
   });
 
-  // 다시 누르면 해제
-  if (!isActive) {
-    clickedBtn.classList.add("active");
-    clickedBtn.classList.remove("inactive");
-    applyConversion(buttonKey);
-  } else {
-    outputEl.value = "";
-  }
-}
+  inputEl.addEventListener('input', update);
 
-function applyConversion(key) {
-  const text = inputEl.value;
+  copyBtn.addEventListener('click', () => {
+    if (!outputEl.value) {
+      window.Dozinavi.showToast('복사할 결과가 없습니다.');
+      return;
+    }
+    navigator.clipboard.writeText(outputEl.value).then(() => {
+      window.Dozinavi.showToast('변환 결과가 복사되었습니다.');
+    });
+  });
 
-  switch (key) {
-    case "upper":
-      outputEl.value = text.toUpperCase();
-      break;
-    case "lower":
-      outputEl.value = text.toLowerCase();
-      break;
-    case "cap":
-      outputEl.value = text.toLowerCase().replace(
-        /(^\s*|[\.!\?]\s*)([a-z])/g,
-        (match, lead, ch) => lead + ch.toUpperCase()
-      );
-      break;
-    case "toggle":
-      outputEl.value = [...text]
-        .map(ch => (ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()))
-        .join("");
-      break;
-  }
-}
+  applyBtn.addEventListener('click', () => {
+    if (!outputEl.value) return;
+    inputEl.value = outputEl.value;
+    update();
+    window.Dozinavi.showToast('결과를 입력창에 적용했습니다.');
+  });
 
-// 이벤트 연결
-buttons.upper.addEventListener("click", () => toggleState("upper"));
-buttons.lower.addEventListener("click", () => toggleState("lower"));
-buttons.cap.addEventListener("click", () => toggleState("cap"));
-buttons.toggle.addEventListener("click", () => toggleState("toggle"));
-
-// 복사 + 토스트 알림
-document.getElementById("copyBtn").addEventListener("click", () => {
-  outputEl.select();
-  document.execCommand("copy");
-  showToast("결과가 클립보드에 복사되었습니다!");
+  clearBtn.addEventListener('click', () => {
+    inputEl.value = '';
+    outputEl.value = '';
+    inputEl.focus();
+  });
 });
-
-// ✅ 토스트 함수
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2000);
-}

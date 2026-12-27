@@ -1,90 +1,109 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const buttons = document.querySelectorAll('.opt-btn');
+  window.Dozinavi.mountToolChrome('text-cleaner');
 
-  // 버튼 상태 제어 함수
-  const setActive = (key, active) => {
-    const btn = document.querySelector(`.opt-btn[data-key="${key}"]`);
-    btn.setAttribute('data-active', active ? 'true' : 'false');
-    btn.style.opacity = active ? '1' : '0.5';
+  const inputEl = document.getElementById('inputText');
+  const outputEl = document.getElementById('outputText');
+  const beforeCount = document.getElementById('beforeCount');
+  const afterCount = document.getElementById('afterCount');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const optionBtns = document.querySelectorAll('.tc-options [data-key]');
+
+  const options = {
+    keepLine: true,
+    removeEmpty: true,
+    collapse: true,
+    trimEdges: true,
+    removeTabs: false,
+    removeLine: false,
+    removeAll: false,
   };
 
-  // 버튼 클릭 이벤트 처리
-  buttons.forEach(btn => {
+  function syncButtons() {
+    optionBtns.forEach((btn) => {
+      const active = Boolean(options[btn.dataset.key]);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function cleanText() {
+    const raw = inputEl.value;
+    beforeCount.textContent = `${raw.length.toLocaleString()}자`;
+
+    if (!raw) {
+      outputEl.value = '';
+      afterCount.textContent = '0자';
+      return;
+    }
+
+    let text = raw;
+    if (options.removeTabs) text = text.replace(/\t/g, ' ');
+
+    if (options.removeAll) {
+      text = text.replace(/\s+/g, '');
+    } else {
+      let lines = text.split(/\r?\n/);
+      if (options.trimEdges) lines = lines.map((line) => line.trim());
+      if (options.removeEmpty) lines = lines.filter((line) => line.trim() !== '');
+      if (options.collapse) lines = lines.map((line) => line.replace(/ {2,}/g, ' '));
+      text = options.keepLine ? lines.join('\n') : lines.join(' ');
+      if (options.removeLine && !options.keepLine) {
+        text = text.replace(/[\r\n]+/g, '');
+      }
+      if (options.collapse && !options.keepLine) {
+        text = text.replace(/ {2,}/g, ' ').trim();
+      }
+    }
+
+    outputEl.value = text;
+    const diff = raw.length - text.length;
+    afterCount.textContent =
+      diff > 0
+        ? `${text.length.toLocaleString()}자 (-${diff.toLocaleString()}자)`
+        : `${text.length.toLocaleString()}자`;
+  }
+
+  optionBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-key');
-      const isActive = btn.getAttribute('data-active') === 'true';
+      const key = btn.dataset.key;
+      const next = !options[key];
 
-      // 줄바꿈 제거 ON → 줄바꿈 유지, 빈 줄 제거 OFF
-      if (key === 'removeLine' && !isActive) {
-        setActive('keepLine', false);
-        setActive('removeEmpty', false);
+      if (key === 'removeLine' && next) {
+        options.keepLine = false;
+        options.removeEmpty = false;
+      } else if (key === 'keepLine' && next) {
+        options.removeLine = false;
+      } else if (key === 'keepLine' && !next) {
+        options.removeEmpty = false;
+      } else if (key === 'removeEmpty' && next && !options.keepLine) {
+        options.keepLine = true;
+        options.removeLine = false;
       }
 
-      // 줄바꿈 유지 ON → 줄바꿈 제거 OFF
-      if (key === 'keepLine' && !isActive) {
-        setActive('removeLine', false);
-      }
-
-      // 줄바꿈 유지 OFF → 빈 줄 제거도 OFF
-      if (key === 'keepLine' && isActive) {
-        setActive('removeEmpty', false);
-      }
-
-      // 빈 줄 제거는 줄바꿈 유지가 켜져 있을 때만 가능
-      if (key === 'removeEmpty') {
-        const keepOn = document.querySelector('.opt-btn[data-key="keepLine"]').getAttribute('data-active') === 'true';
-        if (!keepOn) {
-          alert("‘줄바꿈 유지’를 먼저 선택해야 빈 줄 제거가 가능합니다.");
-          return;
-        }
-      }
-
-      // 상태 토글 (포커스 제거는 주석 처리 중)
-      btn.setAttribute('data-active', isActive ? 'false' : 'true');
-      // btn.blur(); // 필요 시 다시 활성화
+      options[key] = next;
+      syncButtons();
+      cleanText();
     });
   });
-});
 
-document.getElementById('cleanBtn').addEventListener('click', () => {
-  let text = document.getElementById('inputText').value;
+  inputEl.addEventListener('input', cleanText);
 
-  if (text.length > 50000) {
-    alert("입력된 텍스트가 많아 정리 속도가 느릴 수 있습니다.");
-  }
+  copyBtn.addEventListener('click', () => {
+    if (!outputEl.value) {
+      window.Dozinavi.showToast('복사할 텍스트가 없습니다.');
+      return;
+    }
+    navigator.clipboard.writeText(outputEl.value).then(() => {
+      window.Dozinavi.showToast('정리된 텍스트가 복사되었습니다.');
+    });
+  });
 
-  const get = key =>
-    document.querySelector(`.opt-btn[data-key="${key}"]`).getAttribute('data-active') === 'true';
+  clearBtn.addEventListener('click', () => {
+    inputEl.value = '';
+    cleanText();
+    inputEl.focus();
+  });
 
-  const keepLines = get('keepLine');
-  const rmEmpty   = get('removeEmpty');
-  const collapse  = get('collapse');
-  const trimEdges = get('trimEdges');
-  const rmTabs    = get('removeTabs');
-  const rmAll     = get('removeAll');
-  const rmLine    = get('removeLine');
-
-  if (rmTabs) text = text.replace(/\t/g, '');
-  if (rmAll) {
-    text = text.replace(/\s+/g, '');
-  } else {
-    let lines = text.split(/\r?\n/);
-    if (trimEdges) lines = lines.map(line => line.trim());
-    if (rmEmpty)   lines = lines.filter(line => line.trim() !== '');
-    if (collapse)  lines = lines.map(line => line.replace(/ {2,}/g, ' '));
-    text = keepLines ? lines.join('\n') : lines.join(' ');
-  }
-
-  if (rmLine && !keepLines) {
-    text = text.replace(/[\r\n]+/g, '');
-  }
-
-  document.getElementById('outputText').value = text;
-});
-
-document.getElementById('copyBtn').addEventListener('click', () => {
-  const out = document.getElementById('outputText');
-  out.select();
-  document.execCommand('copy');
-  alert('정리된 텍스트가 복사되었습니다.');
+  syncButtons();
 });

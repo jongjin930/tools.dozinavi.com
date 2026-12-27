@@ -1,64 +1,119 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="월급 기준 4대 보험(국민연금, 건강보험, 고용보험, 장기요양보험) 근로자 및 사업주 부담금을 정확히 계산해보세요.">
-  <meta property="og:title" content="4대 보험 계산기 - 도지나비 실용 웹도구">
-  <meta property="og:description" content="월급만 입력하면 근로자·사업주 각각 부담하는 4대 보험료를 한눈에 확인할 수 있어요.">
-  <meta property="og:image" content="/tools/insurance/og-image.png">
-  <meta property="og:type" content="website">
-  <title>4대 보험 계산기 - 도지나비</title>
+  <title>2027 4대 보험 계산기 | Dozinavi</title>
+  <meta name="description" content="2027년 최신 요율(국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 고용보험) 기준 근로자·사업주 4대 보험 부담액을 정확히 계산합니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 4대 보험 계산기 | Dozinavi" />
+  <meta property="og:description" content="월 보수액 기준 국민연금·건강보험·장기요양·고용보험 근로자/사업주 부담금 자동 계산." />
+  <meta property="og:url" content="https://tools.dozinavi.com/insurance/" />
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
-
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>2027 4대 보험 계산기</h1>
+      <p>월 과세 보수액을 입력하면 2027년 요율 기준 근로자와 사업주의 4대 보험 부담액을 실시간 산출합니다.</p>
+    </section>
 
-  <div class="container">
-    <h1>4대 보험 계산기</h1>
-    <div class="card input-area">
-      <label for="salary">월 급여 (원)</label>
-      <input type="text" id="salary" placeholder="예: 3000000" />
-      <button onclick="calculateInsurance()">계산하기</button>
+    <div class="dn-calc-grid">
+      <section class="dn-card">
+        <div class="dn-field">
+          <div class="dn-field-label">
+            <label for="salary">월 과세 급여 (보수월액)</label>
+            <span class="dn-field-hint">비과세 제외 금액</span>
+          </div>
+          <div class="dn-input-unit-wrap">
+            <input type="text" id="salary" inputmode="numeric" class="dn-input" value="3,000,000" />
+            <span class="dn-input-unit">원</span>
+          </div>
+          <div class="dn-quick-btns">
+            <button type="button" class="dn-quick-btn" data-set="2236300">2027 최저</button>
+            <button type="button" class="dn-quick-btn" data-add="100000">+10만</button>
+            <button type="button" class="dn-quick-btn" data-add="500000">+50만</button>
+            <button type="button" class="dn-quick-btn" data-add="1000000">+100만</button>
+          </div>
+        </div>
+
+        <div class="dn-field">
+          <label class="dn-field-label" for="companySize">사업장 규모 (사업주 고용보험 요율)</label>
+          <select id="companySize" class="dn-select">
+            <option value="0.0115">150인 미만 기업 (사업주 1.15%)</option>
+            <option value="0.0135">150인 이상 우선지원대상기업 (사업주 1.35%)</option>
+            <option value="0.0155">150인~1,000인 미만 (사업주 1.55%)</option>
+            <option value="0.0175">1,000인 이상 대기업 (사업주 1.75%)</option>
+          </select>
+        </div>
+
+        <div class="dn-notice-box ins-rate-box">
+          <strong>2027년 적용 요율 (근로자 / 사업주)</strong><br />
+          • 국민연금: 5.0% / 5.0% (상한 637만, 하한 39만원)<br />
+          • 건강보험: 3.595% / 3.595%<br />
+          • 장기요양: 건강보험료의 13.90%<br />
+          • 고용보험: 근로자 0.9% / 사업주 1.15~1.75%
+        </div>
+      </section>
+
+      <section class="dn-card dn-result-panel" aria-live="polite">
+        <div class="dn-result-hero">
+          <div class="dn-result-hero-label">근로자 본인 부담 합계 (월)</div>
+          <div class="dn-result-hero-value" id="heroEmpTotal">0원</div>
+          <div class="dn-result-hero-sub" id="heroSub">사업주 부담 0원 · 총 납부액 0원</div>
+        </div>
+
+        <div class="dn-table-wrap">
+          <table class="dn-table">
+            <thead>
+              <tr>
+                <th>항목</th>
+                <th>근로자</th>
+                <th>사업주</th>
+                <th>합계</th>
+              </tr>
+            </thead>
+            <tbody id="insTableBody"></tbody>
+            <tfoot>
+              <tr>
+                <td>총합계</td>
+                <td id="ftEmp">0원</td>
+                <td id="ftEr">0원</td>
+                <td id="ftAll">0원</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="dn-action-bar ins-actions">
+          <button type="button" id="copyBtn" class="dn-btn dn-btn-primary ins-full-btn">
+            <span class="material-symbols-outlined">content_copy</span>내역 복사
+          </button>
+        </div>
+      </section>
     </div>
-
-    <div id="ad1" class="ad-space"></div>
-
-    <div id="result" class="card result-area" style="display:none;"></div>
-
-    <div id="ad2" class="ad-space"></div>
-
-    <div class="card info-box">
-  <h2>📌 4대 보험 부과율 기준 (2025년)</h2>
-  <ul>
-    <li>국민연금: 근로자 4.5% / 사업주 4.5%  
-      <br>※ 부과기준 월급: <strong>36만 ~ 553만원</strong> 범위에 한해 적용
-    </li>
-    <li>건강보험: 근로자 7.09% / 사업주 7.09%  
-      <br>※ 보수월액 상한: 약 <strong>1,100만원</strong> (2025년 기준 추정)
-    </li>
-    <li>장기요양보험: 건강보험료의 12.81% (근로자/사업주 동일)</li>
-    <li>고용보험: 근로자 0.9% / 사업주 평균 1.35%  
-      <br>※ 사업주 부담은 업종에 따라 <strong>0.25~0.85%</strong> 추가되며, 본 계산기는 평균치 사용
-    </li>
-  </ul>
-  <p>※ 실제 청구액과 차이가 있을 수 있으며, 참고용으로 활용하세요.</p>
-</div>
-
-
-    <div class="footer">ⓒ 2025 도지나비 - 실용 웹도구 모음</div>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
+
 </html>

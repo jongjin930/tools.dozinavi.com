@@ -1,63 +1,60 @@
-const typeSelect = document.getElementById("typeSelect");
-const incomeSection = document.getElementById("incomeSection");
-const incomeLabel = document.getElementById("incomeLabel");
-const incomeSelect = document.getElementById("incomeSelect");
-const propertySelect = document.getElementById("propertySelect");
-const childrenSelect = document.getElementById("childrenSelect");
-const childrenInputSection = document.getElementById("childrenInputSection");
-const childrenInput = document.getElementById("childrenInput");
-const resultDiv = document.getElementById("result");
+document.addEventListener('DOMContentLoaded', () => {
+  window.Dozinavi.mountToolChrome('ctc');
 
-typeSelect.addEventListener("change", onTypeChange);
-incomeSelect.addEventListener("change", onCheck);
-propertySelect.addEventListener("change", onCheck);
-childrenSelect.addEventListener("change", onChildrenChange);
-childrenInput.addEventListener("input", onCheck);
+  const typeSelect = document.getElementById('typeSelect');
+  const incomeField = document.getElementById('incomeField');
+  const incomeSelect = document.getElementById('incomeSelect');
+  const propertySelect = document.getElementById('propertySelect');
+  const childrenInput = document.getElementById('childrenInput');
+  const resultBox = document.getElementById('resultBox');
 
-function onTypeChange() {
-  const type = typeSelect.value;
-  if (type === "홑벌이" || type === "맞벌이") {
-    incomeSection.style.display = "block";
-    incomeLabel.textContent = "연간 총소득이 7,000만원 미만인가요?";
-  } else {
-    incomeSection.style.display = "none";
-    incomeSelect.value = "";
+  function evaluate() {
+    const type = typeSelect.value;
+    const income = incomeSelect.value;
+    const prop = propertySelect.value;
+    const kids = parseInt(childrenInput.value, 10) || 0;
+
+    incomeField.hidden = !type || type === 'single';
+
+    if (!type) {
+      resultBox.hidden = true;
+      return;
+    }
+
+    resultBox.hidden = false;
+    resultBox.className = 'dn-status-box';
+
+    if (type === 'single') {
+      resultBox.classList.add('warn');
+      resultBox.textContent = '단독 가구(부양자녀 없음)는 자녀장려금 대상이 아닙니다. 근로장려금을 확인해 보세요.';
+      return;
+    }
+
+    if (!income || !prop) {
+      resultBox.hidden = true;
+      return;
+    }
+
+    if (income === 'no') {
+      resultBox.classList.add('no');
+      resultBox.textContent = '부부합산 연소득 7,000만원 미만 요건을 초과하여 지급 대상이 아닙니다.';
+    } else if (prop === 'over') {
+      resultBox.classList.add('no');
+      resultBox.textContent = '가구원 합산 재산이 2억 4천만원 이상이면 자녀장려금 대상에서 제외됩니다.';
+    } else if (kids < 1) {
+      resultBox.classList.add('warn');
+      resultBox.textContent = '만 18세 미만 부양자녀가 1명 이상 있어야 신청할 수 있습니다.';
+    } else if (prop === 'half') {
+      const maxAmt = kids * 50;
+      resultBox.classList.add('warn');
+      resultBox.textContent = `신청 가능합니다! 재산 1억 7천만원 이상 50% 감액 적용 시 자녀 ${kids}명 기준 최대 ${maxAmt.toLocaleString()}만원까지 예상됩니다.`;
+    } else {
+      const maxAmt = kids * 100;
+      resultBox.classList.add('ok');
+      resultBox.textContent = `신청 가능성이 높습니다! 자녀 ${kids}명 기준 최대 ${maxAmt.toLocaleString()}만원(1인당 50~100만원)까지 지원 예상됩니다.`;
+    }
   }
-  onCheck();
-}
 
-function onChildrenChange() {
-  if (childrenSelect.value === "more") {
-    childrenInputSection.style.display = "block";
-  } else {
-    childrenInputSection.style.display = "none";
-    childrenInput.value = "";
-  }
-  onCheck();
-}
-
-function onCheck() {
-  const type = typeSelect.value;
-  const incomeOk = incomeSelect.value;
-  const propertyOk = propertySelect.value;
-  const childrenCount = childrenSelect.value === "more"
-    ? parseInt(childrenInput.value, 10)
-    : parseInt(childrenSelect.value, 10);
-
-  if (!type || (type !== "단독" && !incomeOk) || !propertyOk || isNaN(childrenCount)) {
-    resultDiv.textContent = "";
-    return;
-  }
-
-  if (type === "단독") {
-    resultDiv.textContent = "⚠️ 단독 가구는 자녀장려금 지원 대상이 아닙니다.";
-  } else if (incomeOk === "false") {
-    resultDiv.textContent = "❌ 소득 기준(7,000만원 미만)을 초과하였습니다.";
-  } else if (propertyOk === "false") {
-    resultDiv.textContent = "❌ 재산 기준(2.4억 원 이하)을 초과하였습니다.";
-  } else if (childrenCount < 1) {
-    resultDiv.textContent = "❌ 부양 자녀 수를 올바르게 입력해주세요.";
-  } else {
-    resultDiv.textContent = `✅ 신청 가능합니다! (예상 지원액: ${childrenCount * 100}만원 이내)`;
-  }
-}
+  [typeSelect, incomeSelect, propertySelect].forEach((el) => el.addEventListener('change', evaluate));
+  childrenInput.addEventListener('input', evaluate);
+});

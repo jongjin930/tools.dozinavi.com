@@ -1,65 +1,95 @@
-<!-- /tools/snippets/index.html -->
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>나만의 문구 저장소 - 도지나비</title>
-  <meta name="description" content="자주 쓰는 문구를 제목과 함께 저장하고, 클릭 한 번으로 복사하세요. 블로거와 작가를 위한 개인 콘텐츠 저장소입니다.">
-  <meta property="og:title" content="나만의 문구 저장소 - 도지나비" />
-  <meta property="og:description" content="자주 쓰는 문구를 카드로 저장하고, 클릭 한 번으로 복사하세요." />
-  <meta property="og:image" content="https://dozinavi.com/og-snippets.png" />
-  <meta property="og:url" content="https://tools.dozinavi.com/snippets" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나만의 문구 저장소 | Dozinavi</title>
+  <meta name="description" content="자주 쓰는 인사말, 해시태그, 계좌번호, 이메일 템플릿을 브라우저에 저장하고 원클릭으로 복사하세요." />
   <meta property="og:type" content="website" />
+  <meta property="og:title" content="나만의 문구 저장소 | Dozinavi" />
+  <meta property="og:description" content="자주 사용하는 상용구와 문구를 안전하게 저장하고 터치 한 번으로 복사하세요." />
+  <meta property="og:url" content="https://tools.dozinavi.com/snippets/" />
 
-  <!-- 다른 도구 버튼 템플릿 -->
-  <link rel="stylesheet" href="/home-button.css" />
-  <!-- 이 페이지 전용 스타일 -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XMS35N4NDB');
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+  <link rel="stylesheet" href="../common/theme.css" />
   <link rel="stylesheet" href="style.css" />
-
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XMS35N4NDB');
-</script>
-
+  <script src="../common/layout.js"></script>
 </head>
+
 <body>
-  <!-- 1) body 최상단에 버튼 컴포넌트 삽입 -->
-  <a href="/" class="home-button">🏠 다른 도구 더 보기</a>
+  <main class="dn-tool-main wide">
+    <section class="dn-tool-hero">
+      <h1>나만의 문구 저장소</h1>
+      <p>자주 쓰는 상용구·해시태그·템플릿을 저장해 두고, 카드를 클릭해 바로 복사하세요.</p>
+    </section>
 
-  <h1 class="page-title">나만의 문구 저장소</h1>
-  <p class="subtitle">문구를 저장하고, 클릭 한 번으로 복사해서 블로그·문서 작성에 바로 활용해보세요.</p>
+    <div class="sn-layout">
+      <!-- Editor Panel -->
+      <section class="dn-card sn-editor">
+        <div class="sn-editor-head">
+          <h2 id="formHeading">새 문구 추가</h2>
+          <button type="button" id="cancelEditBtn" class="sn-link-btn" hidden>수정 취소</button>
+        </div>
 
+        <div class="sn-field">
+          <label for="title">제목 (비워두면 날짜 자동 입력)</label>
+          <input type="text" id="title" class="dn-input" placeholder="예: 블로그 하단 인사말, 자주 쓰는 해시태그" autocomplete="off" />
+        </div>
 
-  <!-- 사용 방법 & 주의사항 -->
-  <div class="notice">
-    • 문구 입력 후 “저장하기” 클릭 → 카드 생성<br>
-    • 카드 클릭 시 자동 복사<br>
-    • ✏️ 편집 클릭 → 입력폼에 불러와짐 → 수정 후 “저장하기” 클릭하면 새 카드 생성<br>
-    • ✖ 삭제 클릭 → 즉시 삭제<br>
-     <span class="warning">⚠️ 이 메모장은 브라우저 저장소(localStorage)에 자동 저장됩니다.
-캐시 삭제 또는 브라우저 설정 초기화 시 메모가 영구 삭제됩니다.</span>
-  </div>
+        <div class="sn-field">
+          <label for="content">문구 내용</label>
+          <textarea id="content" class="dn-textarea sn-textarea" placeholder="저장할 문구를 입력하세요..."></textarea>
+        </div>
 
-  <div class="form-group">
-    <label for="title">문구 제목</label>
-    <input type="text" id="title" placeholder="예: 블로그 인삿말">
-  </div>
-  <div class="form-group">
-    <label for="content">문구 내용</label>
-    <textarea id="content" rows="4" placeholder="자주 쓰는 문구를 입력하세요."></textarea>
-  </div>
-  <button id="saveBtn">저장하기</button>
+        <div class="dn-action-bar">
+          <button type="button" id="saveBtn" class="dn-btn dn-btn-primary sn-full-btn">
+            <span class="material-symbols-outlined">save</span><span id="saveBtnLabel">문구 저장</span>
+          </button>
+        </div>
 
-  <div class="snippets" id="snippetsList"></div>
+        <div class="sn-backup-row">
+          <button type="button" id="backupBtn" class="dn-btn dn-btn-secondary sn-sub-btn">백업 (.json)</button>
+          <button type="button" id="restoreBtn" class="dn-btn dn-btn-secondary sn-sub-btn">복원</button>
+          <input type="file" id="restoreInput" accept=".json,application/json" hidden />
+        </div>
+      </section>
 
-  <div id="toast" class="toast"></div>
+      <!-- Saved List Panel -->
+      <section class="dn-card sn-list-panel">
+        <div class="sn-list-head">
+          <div class="sn-list-title-wrap">
+            <h2>저장된 문구</h2>
+            <span id="snippetCount" class="sn-count-badge tabular-nums">0개</span>
+          </div>
+          <div class="sn-search-wrap">
+            <span class="material-symbols-outlined sn-search-icon" aria-hidden="true">search</span>
+            <input type="search" id="searchInput" class="dn-input sn-search-input" placeholder="제목·내용 검색..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="snippetsList" class="sn-grid"></div>
+        <div id="emptyState" class="sn-empty" hidden>
+          저장된 문구가 없습니다. 왼쪽에서 자주 쓰는 문구를 추가해 보세요.
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
+
 </html>

@@ -1,109 +1,139 @@
-// script.js
-let rawSentences = [];
-let currentMode = 'original';
-let includeSpaces = true;
-let includePunct = true;
+document.addEventListener('DOMContentLoaded', () => {
+  window.Dozinavi.mountToolChrome('sentence-length');
 
-function analyzeText() {
-  const text = document.getElementById('textInput').value.trim();
-  if (!text) return;
+  const textInput = document.getElementById('textInput');
+  const resultSection = document.getElementById('resultSection');
+  const resultList = document.getElementById('resultList');
+  const totalEl = document.getElementById('totalSentences');
+  const avgEl = document.getElementById('avgLength');
+  const minEl = document.getElementById('minLength');
+  const maxEl = document.getElementById('maxLength');
+  const toggleSpacesBtn = document.getElementById('toggleSpacesBtn');
+  const togglePunctBtn = document.getElementById('togglePunctBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const sortBtns = document.querySelectorAll('[data-sort]');
 
-  rawSentences = text
-    .split(/(?<=[.!?])\s+|\n+/)
-    .map(s => s.trim())
-    .filter(s => s.length > 0)
-    .map((s, i) => ({ text: s, index: i }));
+  let rawSentences = [];
+  let sortMode = 'original';
+  let includeSpaces = true;
+  let includePunct = true;
 
-  document.getElementById('stats').style.display = 'block';
-  document.getElementById('sortControls').style.display = 'flex';
-  document.getElementById('toggleControls').style.display = 'flex';
-
-  updateStats();
-  renderResults(currentMode);
-}
-
-function computeLength(s) {
-  let t = s;
-  if (!includeSpaces) t = t.replace(/\s+/g, '');
-  if (!includePunct) {
-    // 문장부호: 기본 + 괄호 포함
-    t = t.replace(/[.,!?;:…“”"'·\-\(\)\[\]\{\}]/g, '');
-  }
-  return [...t].length;
-}
-
-
-function updateStats() {
-  const lengths = rawSentences.map(d => computeLength(d.text));
-  const total = lengths.length;
-  const sum = lengths.reduce((a, b) => a + b, 0);
-  const avg = total ? (sum / total).toFixed(1) : 0;
-  const min = total ? Math.min(...lengths) : 0;
-  const max = total ? Math.max(...lengths) : 0;
-
-  document.getElementById('totalSentences').textContent = `총 문장: ${total}`;
-  document.getElementById('avgLength').textContent = `평균 길이: ${avg}`;
-  document.getElementById('minLength').textContent = `최소: ${min}`;
-  document.getElementById('maxLength').textContent = `최대: ${max}`;
-}
-
-function renderResults(mode) {
-  currentMode = mode;
-  let list = rawSentences.map(d => ({
-    ...d,
-    length: computeLength(d.text)
-  }));
-
-  if (mode === 'short') {
-    list.sort((a, b) => a.length - b.length);
-  } else if (mode === 'long') {
-    list.sort((a, b) => b.length - a.length);
-  } else { // 'original'
-    list.sort((a, b) => a.index - b.index);
+  function computeLength(s) {
+    let t = s;
+    if (!includeSpaces) t = t.replace(/\s+/g, '');
+    if (!includePunct) {
+      t = t.replace(/[.,!?;:…“”"'·\-\(\)\[\]\{\}]/g, '');
+    }
+    return [...t].length;
   }
 
-  const html = list
-    .map(d => `<li><strong>${d.length}자</strong>: ${d.text}</li>`)
-    .join('');
-  document.getElementById('resultArea').innerHTML = `<ul>${html}</ul>`;
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
 
-  updateStats();
-}
+  function analyze() {
+    const text = textInput.value.trim();
+    if (!text) {
+      rawSentences = [];
+      resultSection.hidden = true;
+      return;
+    }
 
-function resetAll() {
-  rawSentences = [];
-  currentMode = 'original';
-  includeSpaces = true;
-  includePunct = true;
+    rawSentences = text
+      .split(/(?<=[.!?])\s+|\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map((s, i) => ({ text: s, index: i }));
 
-  document.getElementById('textInput').value = '';
-  document.getElementById('stats').style.display = 'none';
-  document.getElementById('sortControls').style.display = 'none';
-  document.getElementById('toggleControls').style.display = 'none';
-  document.getElementById('resultArea').innerHTML = '';
+    resultSection.hidden = rawSentences.length === 0;
+    render();
+  }
 
-  document.getElementById('toggleSpacesBtn').textContent = '공백 포함';
-  document.getElementById('togglePunctBtn').textContent = '문장부호 포함';
-}
+  function render() {
+    if (!rawSentences.length) return;
 
-function copyResults() {
-  navigator.clipboard
-    .writeText(document.getElementById('resultArea').innerText)
-    .then(() => alert('결과가 클립보드에 복사되었습니다.'));
-}
+    const list = rawSentences.map((d) => ({
+      ...d,
+      length: computeLength(d.text),
+    }));
 
-function toggleSpaces() {
-  includeSpaces = !includeSpaces;
-  document.getElementById('toggleSpacesBtn').textContent = includeSpaces
-    ? '공백 포함'
-    : '공백 미포함';
-  if (rawSentences.length) renderResults(currentMode);
-}
+    const lengths = list.map((d) => d.length);
+    const total = lengths.length;
+    const avg = (lengths.reduce((a, b) => a + b, 0) / total).toFixed(1);
+    const min = Math.min(...lengths);
+    const max = Math.max(...lengths);
 
-function togglePunct() {
-  includePunct = !includePunct;
-  document.getElementById('togglePunctBtn').textContent = includePunct
-    ? '문장부호 포함'
-    : '문장부호 미포함';
-  if (rawSentences.length) renderResults(currentMode);
-}
+    totalEl.textContent = `${total}개`;
+    avgEl.textContent = `${avg}자`;
+    minEl.textContent = `${min}자`;
+    maxEl.textContent = `${max}자`;
+
+    if (sortMode === 'short') list.sort((a, b) => a.length - b.length);
+    else if (sortMode === 'long') list.sort((a, b) => b.length - a.length);
+    else list.sort((a, b) => a.index - b.index);
+
+    resultList.innerHTML = list
+      .map((d) => {
+        const level = d.length > 55 ? 'long' : d.length > 35 ? 'medium' : 'good';
+        return `
+          <li class="sl-item">
+            <span class="sl-badge ${level}">${d.length}자</span>
+            <span class="sl-text">${escapeHTML(d.text)}</span>
+          </li>
+        `;
+      })
+      .join('');
+  }
+
+  textInput.addEventListener('input', analyze);
+
+  toggleSpacesBtn.addEventListener('click', () => {
+    includeSpaces = !includeSpaces;
+    toggleSpacesBtn.classList.toggle('active', includeSpaces);
+    toggleSpacesBtn.setAttribute('aria-pressed', String(includeSpaces));
+    toggleSpacesBtn.textContent = includeSpaces ? '공백 포함' : '공백 제외';
+    render();
+  });
+
+  togglePunctBtn.addEventListener('click', () => {
+    includePunct = !includePunct;
+    togglePunctBtn.classList.toggle('active', includePunct);
+    togglePunctBtn.setAttribute('aria-pressed', String(includePunct));
+    togglePunctBtn.textContent = includePunct ? '문장부호 포함' : '문장부호 제외';
+    render();
+  });
+
+  sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sortMode = btn.dataset.sort;
+      sortBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (!rawSentences.length) {
+      window.Dozinavi.showToast('복사할 분석 결과가 없습니다.');
+      return;
+    }
+    const lines = Array.from(resultList.querySelectorAll('.sl-item')).map(
+      (li) => `${li.querySelector('.sl-badge').textContent}: ${li.querySelector('.sl-text').textContent}`
+    );
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      window.Dozinavi.showToast('분석 결과가 복사되었습니다.');
+    });
+  });
+
+  resetBtn.addEventListener('click', () => {
+    textInput.value = '';
+    rawSentences = [];
+    resultSection.hidden = true;
+    resultList.innerHTML = '';
+    textInput.focus();
+    window.Dozinavi.showToast('초기화되었습니다.');
+  });
+});

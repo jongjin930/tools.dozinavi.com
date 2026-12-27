@@ -1,147 +1,205 @@
-/* 1. 전체 box-sizing 통일 & 가로 스크롤 방지 */
-html, body {
-  box-sizing: border-box;
-  overflow-x: hidden;
-}
-*, *::before, *::after {
-  box-sizing: inherit;
+.oc-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-/* 2. 기본 페이지 스타일 */
-body {
-  font-family: 'Noto Sans KR', sans-serif;
-  background: #eef4f8;
-  margin: 0;
-  padding: 0;
-  color: #222;
-}
-
-/* 3. 컨테이너: 양 옆 1rem 패딩 추가 */
-.container {
-  max-width: 960px;
-  margin: 100px auto;
-  padding: 30px 1rem; /* 기존 30px → 30px 1rem */
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-}
-
-/* 4. 제목 및 설명 */
-h1 {
-  font-size: 26px;
-  color: #0a4d74;
-  text-align: center;
-  margin-bottom: 20px;
-}
-.description {
-  text-align: center;
-  margin-bottom: 24px;
-  font-size: 15px;
-  color: #444;
-  line-height: 1.6;
-}
-
-/* 5. 검색 입력창: 폭 100% 고정, 최대폭 해제 */
-#searchInput {
-  width: 100%;          /* 화면 폭 가득 채우기 */
-  max-width: 100%;      /* 기존 max-width:420px 해제 */
-  margin: 0 auto 24px;
-  padding: 14px 18px;
-  display: block;
-  font-size: 16px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  box-sizing: border-box;
-}
-
-/* 6. 테이블 래퍼: 자체 스크롤 */
-.table-wrapper {
-  overflow-x: auto;
-}
-#contactsTable {
-  width: 100%;
-  border-collapse: collapse;
-  display: none;
-}
-#contactsTable thead {
-  background: #f0f7ff;
-}
-#contactsTable th, #contactsTable td {
-  padding: 12px 10px;
-  border: 1px solid #c7d7e4;
-  font-size: 14px;
-  text-align: left;
-}
-#contactsTable tbody tr:nth-child(even) {
-  background: #f9fcff;
-}
-#contactsTable td.phone {
-  cursor: pointer;
-  color: #0066cc;
-  text-decoration: underline;
-}
-#contactsTable td.phone:hover {
-  background: #e1f0ff;
-}
-
-/* 7. 토스트 */
-#toast {
-  position: fixed;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #333;
-  color: #fff;
-  padding: 12px 24px;
-  border-radius: 20px;
-  font-size: 14px;
-  display: none;
-  z-index: 9999;
-}
-
-/* 8. 홈 버튼 */
-.home-button {
-  position: fixed;
-  top: 12px;
-  left: 0; right: 0;
-  margin: auto;
-  width: fit-content;
-  padding: 14px 24px;
-  background-color: #0066cc;
-  color: #fff;
-  text-decoration: none;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 1.3em;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-  transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
-  z-index: 999;
-}
-.home-button:hover {
-  background-color: #004999;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-}
-.home-button::before {
-  content: "";
+.oc-search-icon {
   position: absolute;
-  top: 0; left: -75%;
-  width: 50%; height: 100%;
-  background: rgba(255,255,255,0.4);
-  transform: skewX(-30deg);
-  animation: shine 3s infinite;
-}
-@keyframes shine {
-  0%   { left: -75%; }
-  50%  { left: 125%; }
-  100% { left: -75%; }
+  left: 14px;
+  color: var(--dn-text-muted);
+  pointer-events: none;
 }
 
-/* 9. 푸터 */
-footer {
+.oc-search-input {
+  padding-left: 42px;
+  padding-right: 40px;
+}
+
+.oc-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.oc-clear-btn {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--dn-radius-full);
+  background: transparent;
+  color: var(--dn-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.oc-clear-btn:hover {
+  background: var(--dn-border);
+  color: var(--dn-text);
+}
+
+.oc-quick-row {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .oc-quick-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.oc-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dn-text-muted);
+}
+
+.oc-samples {
+  margin-top: 0;
+}
+
+.oc-meta {
+  margin: 16px 0 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--dn-primary);
+}
+
+/* Desktop Table vs Mobile Cards */
+.oc-desktop-view {
+  display: none;
+}
+
+.oc-mobile-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .oc-desktop-view {
+    display: block;
+  }
+  .oc-mobile-view {
+    display: none;
+  }
+}
+
+.oc-table th,
+.oc-table td {
+  text-align: left;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.oc-phone-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.oc-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--dn-radius-full);
+  border: 1px solid var(--dn-border);
+  background: var(--dn-surface-subtle);
+  color: var(--dn-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.oc-copy-pill:hover {
+  border-color: var(--dn-primary);
+  background: var(--dn-primary-soft);
+}
+
+.oc-copy-pill .material-symbols-outlined {
+  font-size: 15px;
+}
+
+/* Mobile Contact Card */
+.oc-card {
+  padding: 14px 16px;
+  border-radius: var(--dn-radius-md);
+  border: 1px solid var(--dn-border);
+  background: var(--dn-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.oc-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oc-card-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--dn-text);
+  line-height: 1.35;
+}
+
+.oc-card-cat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--dn-text-muted);
+  background: var(--dn-surface);
+  border: 1px solid var(--dn-border);
+  padding: 2px 8px;
+  border-radius: var(--dn-radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.oc-card-addr {
+  font-size: 0.82rem;
+  color: var(--dn-text-secondary);
+  line-height: 1.45;
+}
+
+.oc-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.oc-card-btn {
+  min-height: 38px;
+  font-size: 0.83rem;
+  padding: 0 10px;
+}
+
+.oc-empty {
+  margin-top: 16px;
+  padding: 36px 16px;
   text-align: center;
-  font-size: 14px;
-  color: #888;
-  margin: 60px 0 30px;
+  font-size: 0.9rem;
+  color: var(--dn-text-muted);
+  border: 1px dashed var(--dn-border-strong);
+  border-radius: var(--dn-radius-md);
+}
+
+.oc-more {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
 }

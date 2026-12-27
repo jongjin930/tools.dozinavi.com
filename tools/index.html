@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html class="light" lang="ko">
+<html lang="ko">
 
 <head>
   <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
-  <meta name="description" content="글자 수 세기, 계산기, 복지 안내 등 실용적인 무료 웹도구 모음 플랫폼 Dozinavi입니다.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="글자 수 세기, 월급·퇴직금·부가세 계산기, 정부지원 안내, 메모장 등 PC와 모바일에서 바로 쓰는 무료 실용 웹도구 모음 플랫폼 Dozinavi입니다." />
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="실용 웹도구 모음 - Dozinavi" />
-  <meta property="og:description" content="글자 수 세기, 계산기, 복지 안내 등 생활에 필요한 모든 무료 웹도구를 한곳에서 만나보세요." />
+  <meta property="og:description" content="글자 수 세기, 생활 계산기, 정부지원 안내 등 일상에 필요한 23가지 무료 웹도구를 한곳에서 만나보세요." />
+  <meta property="og:url" content="https://tools.dozinavi.com/" />
   <title>실용 웹도구 모음 - Dozinavi</title>
 
-  <!-- Google AdSense (Publisher ID: ca-pub-6187864051704055) -->
+  <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6187864051704055"
     crossorigin="anonymous"></script>
 
-  <!-- Google Analytics (Measurement ID: G-XMS35N4NDB) -->
+  <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMS35N4NDB"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -22,164 +24,169 @@
     gtag('config', 'G-XMS35N4NDB');
   </script>
 
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com" rel="preconnect" />
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css"
-    rel="stylesheet" />
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
 
-  <!-- Icons (Material Symbols & Font Awesome) -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Shared Design System & Portal Styles -->
+  <link rel="stylesheet" href="common/theme.css" />
+  <link rel="stylesheet" href="style.css" />
 
-  <!-- Tailwind CSS (Utility classes) -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "primary": "#667eea",
-            "primary-dark": "#764ba2",
-            "background-light": "#f6f7f8",
-            "background-dark": "#1a1a2e",
-          },
-          fontFamily: {
-            "display": ["Pretendard", "-apple-system", "BlinkMacSystemFont", "system-ui", "Roboto", "sans-serif"]
-          },
-        },
-      },
-    }
-  </script>
-
-  <!-- Custom CSS (Core Design & Overrides) -->
-  <link rel="stylesheet" href="style.css">
+  <!-- Early theme initialization to prevent flash -->
+  <script src="common/layout.js"></script>
 </head>
 
-<body
-  class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex flex-col">
+<body>
+  <!-- Sticky Header -->
+  <header class="dn-header">
+    <div class="dn-header-inner">
+      <a href="./" id="brand-reset" class="dn-brand" aria-label="Dozinavi 홈">
+        <span class="dn-brand-mark" aria-hidden="true">
+          <span class="material-symbols-outlined">grid_view</span>
+        </span>
+        <span>Dozinavi</span>
+      </a>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-50 w-full glass-panel border-b border-slate-200/50 dark:border-slate-800/50">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <!-- Logo Area -->
-      <div class="flex items-center gap-3 select-none">
-        <div
-          class="size-8 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/30">
-          <span class="material-symbols-outlined text-[20px]">grid_view</span>
-        </div>
-        <h1 class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">Dozinavi</h1>
-      </div>
-
-      <!-- Search Bar - Desktop -->
-      <div class="hidden md:flex flex-1 max-w-md mx-8">
-        <div class="relative w-full group">
-          <div
-            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
-            <span class="material-symbols-outlined text-[20px]">search</span>
-          </div>
-          <input id="desktop-search"
-            class="block w-full pl-10 pr-3 py-2 bg-slate-100/50 dark:bg-slate-800/50 border-none rounded-xl text-sm focus:ring-2 focus:ring-primary/50 placeholder-slate-400 dark:text-white transition-all shadow-inner outline-none"
-            placeholder="도구 이름, 키워드 검색..." type="text" />
-        </div>
-      </div>
-
-      <!-- User Profile & Mobile Actions -->
-      <div class="flex items-center gap-4">
-        <button id="mobile-search-toggle"
-          class="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-          <span class="material-symbols-outlined">search</span>
+      <!-- Desktop Search -->
+      <div class="portal-search-desktop" role="search">
+        <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+        <input id="desktop-search" type="search" class="portal-search-input"
+          placeholder="도구 이름, 키워드 검색 (예: 월급, 글자수, 로또)..." autocomplete="off" aria-label="도구 검색" />
+        <button type="button" id="desktop-search-clear" class="search-clear-btn" hidden aria-label="검색어 지우기">
+          <span class="material-symbols-outlined">close</span>
         </button>
-        <div
-          class="size-9 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden cursor-pointer ring-2 ring-transparent hover:ring-primary/30 transition-all bg-center bg-cover shadow-sm"
-          style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDUGzfx1eZCNd09YHMGLu1s8UGtP08jMUqbyUmj9_pRhZJAGvA1LiXvs2Wt1P96dGRn3jzGIK0rqh4-dIoqp5nzKufgA6tftEq_3_ugqBkEVdjlasyCkHvmoGBTjuYErXyLmZGP15ZRmkXhpYxyWximBV-BqM-eOArkj8ObHs7qGrBFOfC1FF6OrBx1Xvt39n1V_q8JOWPpbK6_ckm7c4NE63LysAm5s5MPyzcSkcVeFCW9Dgm-f2kYI9hxhGrSh41AY_DUe6dt8A')">
-        </div>
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
       </div>
-    </div>
-    <!-- Mobile Search Input (Toggle) -->
-    <div id="mobile-search-container" class="hidden md:hidden px-4 pb-3 border-t border-slate-200/30">
-      <input id="mobile-search"
-        class="mt-3 block w-full pl-3 pr-3 py-2 bg-slate-100/50 dark:bg-slate-800/50 border-none rounded-xl text-sm focus:ring-2 focus:ring-primary/50 placeholder-slate-400 dark:text-white transition-all shadow-inner outline-none"
-        placeholder="도구 검색..." type="text" />
+
+      <!-- Right Actions -->
+      <div class="dn-header-actions">
+        <button type="button" id="fav-filter-btn" class="dn-icon-btn" title="즐겨찾기만 보기" aria-label="즐겨찾기만 보기"
+          aria-pressed="false">
+          <span class="material-symbols-outlined">star</span>
+        </button>
+        <button type="button" data-theme-toggle class="dn-icon-btn" title="다크 모드로 전환" aria-label="다크 모드로 전환">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Layout Container -->
-  <div class="flex-1 w-full max-w-[1600px] mx-auto flex flex-col xl:flex-row relative">
-
-    <!-- Left Sidebar Ad (PC Only) -->
-    <aside class="hidden xl:flex w-[180px] flex-col items-center pt-8 sticky top-16 h-[calc(100vh-4rem)] shrink-0 z-10">
-      <!-- Ad Container -->
-      <div class="ad-sidebar-container flex flex-col items-center justify-center">
-        <!-- [AD SLOT] Left Sidebar 160x600 -->
-        <ins class="adsbygoogle" style="display:block; width:160px; height:600px"
-          data-ad-client="ca-pub-6187864051704055" data-ad-slot="SIDEBAR_LEFT_ID"></ins>
+  <!-- Main 3-Column Shell (PC Sidebars + Center Content) -->
+  <div class="portal-shell">
+    <!-- Left Sidebar Ad (PC >= 1360px Only) -->
+    <aside class="portal-aside" aria-label="광고">
+      <div class="portal-aside-sticky">
+        <span class="dn-ad-label">Advertisement</span>
+        <div class="dn-ad-sidebar">
+          <ins class="adsbygoogle" style="display:block; width:160px; min-height:600px"
+            data-ad-client="ca-pub-6187864051704055" data-ad-slot="2335165357"
+            data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </div>
       </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 px-4 sm:px-6 py-6 md:py-8 min-w-0 w-full">
+    <!-- Main Content -->
+    <main class="portal-main">
+      <!-- Compact Hero & Mobile Search -->
+      <section class="portal-hero">
+        <div class="portal-hero-text">
+          <h1 class="portal-hero-title">일상을 편하게 하는 무료 웹도구</h1>
+          <p class="portal-hero-sub">설치 없이 PC와 모바일에서 바로 쓰는 실용 도구 <strong id="total-tool-count">23</strong>종</p>
+        </div>
 
-      <!-- Tools Container (Populated by JS) -->
-      <div id="tools-container" class="max-w-5xl mx-auto space-y-12 min-h-[400px]">
-        <!-- JavaScript will inject content here -->
+        <!-- Mobile Search (Always visible on < 768px for 1-tap access) -->
+        <div class="portal-search-mobile" role="search">
+          <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+          <input id="mobile-search" type="search" class="portal-search-input"
+            placeholder="도구 이름, 키워드 검색..." autocomplete="off" aria-label="도구 검색" />
+          <button type="button" id="mobile-search-clear" class="search-clear-btn" hidden aria-label="검색어 지우기">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <nav class="category-chips" id="category-chips" aria-label="도구 카테고리 필터">
+          <!-- Populated by script.js -->
+        </nav>
+      </section>
+
+      <!-- Quick Access: Favorites & Recents (Shown dynamically when non-empty) -->
+      <section id="quick-access" class="quick-access" hidden aria-label="빠른 접근">
+        <div class="quick-access-header">
+          <div class="quick-access-tabs" role="tablist">
+            <button type="button" class="quick-tab active" data-quick-tab="favorites" role="tab" aria-selected="true">
+              <span class="material-symbols-outlined">star</span>
+              즐겨찾기 <span id="fav-count-badge" class="chip-count">0</span>
+            </button>
+            <button type="button" class="quick-tab" data-quick-tab="recents" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined">history</span>
+              최근 사용 <span id="recent-count-badge" class="chip-count">0</span>
+            </button>
+          </div>
+          <button type="button" id="clear-recents-btn" class="text-action-btn" hidden>기록 지우기</button>
+        </div>
+        <div id="quick-access-list" class="quick-access-list">
+          <!-- Populated by script.js -->
+        </div>
+      </section>
+
+      <!-- Tools Directory -->
+      <div id="tools-container" class="tools-sections">
+        <!-- Populated by script.js -->
       </div>
 
-      <!-- No Results Message -->
-      <div id="no-results" class="hidden flex-col items-center justify-center py-20 text-center">
-        <div class="size-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
-          <span class="material-symbols-outlined text-4xl text-slate-400">search_off</span>
+      <!-- Empty / No Results State -->
+      <div id="no-results" class="empty-state" hidden>
+        <div class="empty-icon">
+          <span class="material-symbols-outlined">search_off</span>
         </div>
-        <h3 class="text-lg font-bold text-slate-600 dark:text-slate-300">검색 결과가 없습니다</h3>
-        <p class="text-slate-500 mt-1">다른 키워드로 검색해보세요.</p>
+        <h2 id="empty-title">검색 결과가 없습니다</h2>
+        <p id="empty-desc">다른 키워드로 검색하거나 필터를 초기화해 보세요.</p>
+        <button type="button" id="reset-filters-btn" class="dn-btn dn-btn-secondary">필터 초기화</button>
       </div>
 
-      <!-- Bottom Banner Ad -->
-      <div class="mt-12 md:mt-20">
-        <div class="w-full flex justify-center mb-8 md:mb-12">
-          <!-- Ad Container -->
-          <div class="ad-banner-container flex flex-col items-center justify-center">
-            <!-- [AD SLOT] Bottom Banner 728x90 -->
-            <ins class="adsbygoogle" style="display:block; width:728px; height:90px"
-              data-ad-client="ca-pub-6187864051704055" data-ad-slot="BANNER_BOTTOM_ID"></ins>
-          </div>
+      <!-- Responsive Bottom Banner Ad (Policy-safe spacing, zero mobile overflow) -->
+      <section class="dn-ad-wrap" aria-label="광고">
+        <span class="dn-ad-label">Advertisement</span>
+        <div class="dn-ad-banner">
+          <ins class="adsbygoogle" style="display:block; width:100%;"
+            data-ad-client="ca-pub-6187864051704055" data-ad-slot="5887397552"
+            data-ad-format="auto" data-full-width-responsive="true"></ins>
         </div>
-      </div>
-
-      <!-- Footer -->
-      <footer class="mt-8 border-t border-slate-200 dark:border-slate-800 pt-8 pb-12">
-        <div
-          class="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
-          <div class="text-center md:text-left">
-            <p class="font-bold text-slate-600 dark:text-slate-300 mb-1">Dozinavi Tools</p>
-            <p>© 2024 Dozinavi Tools. All rights reserved.</p>
-            <p class="mt-1 opacity-75">도지나비는 여러분의 일상을 편리하게 만드는 실용적인 웹도구를 제공합니다.</p>
-          </div>
-          <div class="flex gap-6">
-            <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
-            <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
-            <a class="hover:text-primary transition-colors" href="mailto:contact@dozinavi.com">Contact</a>
-          </div>
-        </div>
-      </footer>
+      </section>
     </main>
 
-    <!-- Right Sidebar Ad (PC Only) -->
-    <aside class="hidden xl:flex w-[180px] flex-col items-center pt-8 sticky top-16 h-[calc(100vh-4rem)] shrink-0 z-10">
-      <!-- Ad Container -->
-      <div class="ad-sidebar-container flex flex-col items-center justify-center">
-        <!-- [AD SLOT] Right Sidebar 160x600 -->
-        <ins class="adsbygoogle" style="display:block; width:160px; height:600px"
-          data-ad-client="ca-pub-6187864051704055" data-ad-slot="SIDEBAR_RIGHT_ID"></ins>
+    <!-- Right Sidebar Ad (PC >= 1360px Only) -->
+    <aside class="portal-aside" aria-label="광고">
+      <div class="portal-aside-sticky">
+        <span class="dn-ad-label">Advertisement</span>
+        <div class="dn-ad-sidebar">
+          <ins class="adsbygoogle" style="display:block; width:160px; min-height:600px"
+            data-ad-client="ca-pub-6187864051704055" data-ad-slot="2335165357"
+            data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </div>
       </div>
     </aside>
   </div>
 
-  <!-- Application Logic -->
+  <!-- Footer -->
+  <footer class="dn-footer">
+    <div class="dn-footer-inner">
+      <div>
+        <p class="dn-footer-brand">Dozinavi Tools</p>
+        <p class="dn-footer-copy">© 2027 Dozinavi Tools. 모든 도구는 브라우저에서 무료로 안전하게 작동합니다.</p>
+      </div>
+      <div class="dn-footer-links">
+        <a href="mailto:contact@dozinavi.com">문의하기</a>
+      </div>
+    </div>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 
