@@ -723,8 +723,62 @@ function initApp() {
       }
     });
     if (els.generateBtnText) {
-      els.generateBtnText.textContent = count === 5 ? '5게임 풀세트 추출 (START)' : '황금 번호 추출 (START)';
+      els.generateBtnText.textContent = count === 5 ? '5게임 뽑기' : '번호 뽑기';
     }
+  }
+
+  // 3-Tab Right Panel Switcher (필터 / 고정·제외 / 기록)
+  const sideTabBtns = document.querySelectorAll('[data-side-tab]');
+  const sidePanels = {
+    filters: document.getElementById('side-panel-filters'),
+    board: document.getElementById('side-panel-board'),
+    history: document.getElementById('side-panel-history'),
+  };
+  sideTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.sideTab;
+      sideTabBtns.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('bg-gold-500', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('shadow', active);
+        b.classList.toggle('font-extrabold', active);
+        b.classList.toggle('text-slate-300', !active);
+        b.classList.toggle('font-bold', !active);
+      });
+      Object.entries(sidePanels).forEach(([key, panel]) => {
+        if (!panel) return;
+        panel.classList.toggle('hidden', key !== target);
+        panel.classList.toggle('flex', key === target);
+      });
+    });
+  });
+
+  // Sync side tab history badge whenever historyCount changes
+  const sideHistoryBadge = document.getElementById('side-history-badge');
+  if (sideHistoryBadge && els.historyCount) {
+    const syncBadge = () => { sideHistoryBadge.textContent = els.historyCount.textContent; };
+    new MutationObserver(syncBadge).observe(els.historyCount, { childList: true, characterData: true, subtree: true });
+    syncBadge();
+  }
+
+  // Initialize 60fps Glass Drum Machine
+  const drumCanvas = document.getElementById('lotto-drum-canvas');
+  const drumMachine = (drumCanvas && window.LottoDrumMachine)
+    ? new window.LottoDrumMachine(drumCanvas)
+    : null;
+
+  const drumSoundBtn = document.getElementById('drum-sound-btn');
+  if (drumSoundBtn && drumMachine) {
+    let drumSoundOn = true;
+    drumSoundBtn.addEventListener('click', () => {
+      drumSoundOn = !drumSoundOn;
+      drumMachine.setSound(drumSoundOn);
+      drumSoundBtn.textContent = drumSoundOn ? '🔊' : '🔇';
+      drumSoundBtn.setAttribute('aria-pressed', String(drumSoundOn));
+      showToast(drumSoundOn ? '추첨 효과음 켜짐' : '추첨 효과음 꺼짐');
+    });
   }
 
   // =========================================================================
@@ -750,39 +804,78 @@ function initApp() {
     if (els.resultContainer) els.resultContainer.innerHTML = '';
 
     try {
+      const usePhysicalPure =
+        drumMachine && state.strategy === 'pure' && state.includedNumbers.size === 0;
+
       const generatedAnalyses = [];
       const usedKeys = new Set();
 
-      for (let g = 0; g < state.gameCount; g++) {
-        const analysis = generateOptimalSet(usedKeys);
-        usedKeys.add(analysis.nums.join(','));
-        generatedAnalyses.push(analysis);
+      if (usePhysicalPure) {
+        // TRUE PHYSICAL CAPTURE MODE (Pure Random):
+        // Excluded balls are removed from the drum; whichever real ball physically reaches the top nozzle first is drawn!
+        drumMachine.startMixing(Array.from(state.excludedNumbers));
+        if (els.simStatusMsg) els.simStatusMsg.textContent = '유리 통에서 공을 섞는 중...';
+        await new Promise(r => setTimeout(r, 850));
+
+        const captured = [];
+        const popInterval = state.gameCount === 5 ? 190 : 320;
+        for (let i = 0; i < 6; i++) {
+          if (els.simStatusMsg) els.simStatusMsg.textContent = `물리 추첨 중 (${i + 1}/6)...`;
+          const num = await drumMachine.capturePhysicalBall(i);
+          if (num !== null) {
+            captured.push(num);
+            createBall(num, 0);
+          }
+          await new Promise(r => setTimeout(r, popInterval));
+        }
+
+        drumMachine.stopMixing();
+        if (els.simStatusMsg) els.simStatusMsg.textContent = '실시간 물리 추첨 완료!';
+
+        const sortedCaptured = [...captured].sort((a, b) => a - b);
+        const primary = analyzeCombination(sortedCaptured);
+        generatedAnalyses.push(primary);
+        usedKeys.add(sortedCaptured.join(','));
+
+        // If 5-game mode, generate 4 additional pure random sets
+        for (let g = 1; g < state.gameCount; g++) {
+          const extra = generateOptimalSet(usedKeys);
+          usedKeys.add(extra.nums.join(','));
+          generatedAnalyses.push(extra);
+        }
+
+        state.lastGeneratedSets = generatedAnalyses;
+      } else {
+        for (let g = 0; g < state.gameCount; g++) {
+          const analysis = generateOptimalSet(usedKeys);
+          usedKeys.add(analysis.nums.join(','));
+          generatedAnalyses.push(analysis);
+        }
+
+        state.lastGeneratedSets = generatedAnalyses;
+        const primary = generatedAnalyses[0];
+
+        // 1) Glass Drum air-blower swirling phase
+        if (drumMachine) drumMachine.startMixing(Array.from(state.excludedNumbers));
+        if (els.simStatusMsg) els.simStatusMsg.textContent = '공 섞는 중...';
+        await new Promise(r => setTimeout(r, 750));
+
+        // 2) Smoothly guide & pop each winning ball out of the glass dome one by one
+        const popInterval = state.gameCount === 5 ? 180 : 280;
+        for (let i = 0; i < primary.nums.length; i++) {
+          const num = primary.nums[i];
+          if (els.simStatusMsg) els.simStatusMsg.textContent = `${i + 1}번째 공 추첨!`;
+          if (drumMachine) await drumMachine.popNumber(num, i);
+          createBall(num, 0);
+          await new Promise(r => setTimeout(r, popInterval));
+        }
+
+        if (drumMachine) drumMachine.stopMixing();
+        if (els.simStatusMsg) els.simStatusMsg.textContent = '추첨 완료!';
       }
-
-      state.lastGeneratedSets = generatedAnalyses;
-
-      if (els.machineStage) els.machineStage.classList.add('animate-shake');
-      if (els.loadingSpinner) els.loadingSpinner.classList.remove('hidden');
-
-      const msgs = [
-        `1~${state.stats.latestDraw.draw_no}회 역대 1등 당첨조합 중복 대조 중...`,
-        'AC 산술 복잡도 및 정규분포 총합(100~175) 검증 중...',
-        '몬테카를로 시뮬레이션 상위 1% 조합 확정!'
-      ];
-      for (let step = 0; step < msgs.length; step++) {
-        if (els.simStatusMsg) els.simStatusMsg.textContent = msgs[step];
-        await new Promise(r => setTimeout(r, 220));
-      }
-
-      if (els.machineStage) els.machineStage.classList.remove('animate-shake');
-      if (els.loadingSpinner) els.loadingSpinner.classList.add('hidden');
 
       const primary = generatedAnalyses[0];
-      for (let i = 0; i < primary.nums.length; i++) {
-        createBall(primary.nums[i], i * 110);
-      }
-
-      await new Promise(r => setTimeout(r, primary.nums.length * 110 + 300));
+      await new Promise(r => setTimeout(r, 240));
 
       renderAnalysisReport(primary);
 
@@ -798,10 +891,12 @@ function initApp() {
       generatedAnalyses.forEach(item => addToHistory(item));
 
       if (primary.relaxedWarning) {
-        showToast('선택하신 고정/제외수 조건에 맞춰 일부 필터를 유연하게 적용했습니다.');
+        showToast('고정/제외수 조건에 맞춰 일부 필터를 유연하게 적용했습니다.');
       }
 
     } catch (e) {
+      if (drumMachine) drumMachine.stopMixing();
+      if (els.simStatusMsg) els.simStatusMsg.textContent = '';
       showToast(e.message);
       if (els.resultContainer) {
         els.resultContainer.innerHTML = `<div class="text-rose-400 font-bold text-sm">${e.message}</div>`;
@@ -817,7 +912,7 @@ function initApp() {
     const ball = document.createElement('div');
     const c = getBallColorClass(num);
 
-    ball.className = `lotto-ball ${c} w-12 h-12 sm:w-20 sm:h-20 text-lg sm:text-3xl`;
+    ball.className = `lotto-ball ${c} w-11 h-11 sm:w-16 sm:h-16 text-base sm:text-2xl shrink-0`;
     ball.textContent = num;
     ball.style.animation = `popIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards`;
     ball.style.animationDelay = `${delay}ms`;
