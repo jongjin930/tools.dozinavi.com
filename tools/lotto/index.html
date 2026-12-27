@@ -175,7 +175,7 @@
         </div>
       </section>
 
-      <!-- 2. SPACIOUS WIDE STAGE (Full width max-w-4xl: 6 balls ALWAYS in 1 row, big readable buttons) -->
+      <!-- 2. ZONE 1: CLEAN HERO STAGE (Crystal Drum + 6 Balls 1-Row + Primary Action) -->
       <section class="relative w-full max-w-4xl mx-auto z-10">
         <div class="absolute inset-0 bg-panel rounded-[1.75rem] shadow-glass border border-slate-700/50"></div>
         <div
@@ -183,34 +183,18 @@
         </div>
 
         <div class="relative z-10 p-4 sm:p-7 flex flex-col items-center">
-          <!-- Strategy & Count Row (Generous spacing & larger text) -->
-          <div class="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-4">
-            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 bg-darkbg/80 p-1.5 rounded-2xl border border-slate-700/70" id="strategy-tabs">
-              <button type="button" data-strategy="golden"
-                class="strategy-btn px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all bg-gold-500 text-white shadow whitespace-nowrap text-center">
-                🏆 황금 밸런스
-              </button>
-              <button type="button" data-strategy="trend"
-                class="strategy-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center">
-                🔥 핫·이월
-              </button>
-              <button type="button" data-strategy="cold"
-                class="strategy-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center">
-                ❄️ 미출현
-              </button>
-              <button type="button" data-strategy="pure"
-                class="strategy-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center">
-                🎲 순수 랜덤
-              </button>
+          <!-- Clean Top Bar: Active Filter Summary (Left) + Game Count & Sound (Right) -->
+          <div class="w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
+            <div id="active-filter-pills" class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
             </div>
 
-            <div class="flex items-center gap-1.5 bg-darkbg/80 p-1.5 rounded-2xl border border-slate-700/70" id="count-tabs">
+            <div class="flex items-center gap-1.5 bg-darkbg/80 p-1.5 rounded-2xl border border-slate-700/70 shrink-0" id="count-tabs">
               <button type="button" data-count="1"
-                class="count-btn flex-1 md:flex-initial px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all bg-slate-700 text-white shadow whitespace-nowrap text-center">
+                class="count-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold transition-all bg-slate-700 text-white shadow whitespace-nowrap text-center">
                 1게임
               </button>
               <button type="button" data-count="5"
-                class="count-btn flex-1 md:flex-initial px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center">
+                class="count-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm sm:text-[15px] font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center">
                 5게임
               </button>
               <button type="button" id="drum-sound-btn" title="추첨 효과음 켜기/끄기" aria-pressed="true"
@@ -218,10 +202,6 @@
                 🔊
               </button>
             </div>
-          </div>
-
-          <!-- Active Filter Summary Pills -->
-          <div id="active-filter-pills" class="w-full flex flex-wrap items-center gap-2 mb-3.5 text-xs sm:text-sm">
           </div>
 
           <!-- Main Display Area: 60fps Crystal Drum Machine + Single-Row 6-Ball Tray -->
@@ -249,7 +229,7 @@
             <div id="loading-spinner" class="hidden"></div>
           </div>
 
-          <!-- Primary Action Buttons (Large, high-contrast, easy to click) -->
+          <!-- Primary Action Buttons -->
           <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
             <button type="button" id="generate-btn"
               class="group relative w-full max-w-[340px] h-[58px] rounded-full bg-gradient-to-b from-gold-400 to-gold-600 text-white font-extrabold text-lg sm:text-xl shadow-[0_10px_24px_-5px_rgba(245,158,11,0.45)] hover:shadow-[0_15px_30px_-5px_rgba(245,158,11,0.65)] hover:-translate-y-0.5 active:translate-y-0.5 transition-all overflow-hidden border-t border-gold-300 whitespace-nowrap">
@@ -275,25 +255,49 @@
         </div>
       </section>
 
-      <!-- 3. SPACIOUS FULL-WIDTH 3-TAB OPTIONS & HISTORY PANEL (Always open, large buttons & text) -->
+      <!-- 3. ZONE 2: UNIFIED DRAW OPTIONS (Strategy Presets + Filters / Fixed-Excluded Board) -->
       <section class="w-full max-w-4xl mx-auto z-10 bg-panel rounded-[1.75rem] border border-slate-700/50 shadow-lg flex flex-col overflow-hidden">
-        <!-- 3-Tab Navigation (Large, clear touch targets) -->
-        <div class="grid grid-cols-3 gap-2 p-2.5 bg-darkbg/80 border-b border-slate-800" role="tablist" aria-label="옵션 및 기록 탭">
+        <!-- Strategy Presets Header (Grouped with Options!) -->
+        <div class="p-4 sm:p-6 border-b border-slate-800 bg-slate-900/35">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span class="material-symbols-outlined text-gold-500 text-xl">tune</span>
+              <span>추첨 전략 및 옵션</span>
+            </h3>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="strategy-tabs">
+            <button type="button" data-strategy="golden"
+              class="strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-extrabold transition-all bg-gold-500 text-white shadow whitespace-nowrap text-center">
+              🏆 황금 밸런스
+            </button>
+            <button type="button" data-strategy="trend"
+              class="strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-bold transition-all bg-slate-800/80 text-slate-200 hover:text-white hover:bg-slate-700 border border-slate-700/80 whitespace-nowrap text-center">
+              🔥 핫·이월
+            </button>
+            <button type="button" data-strategy="cold"
+              class="strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-bold transition-all bg-slate-800/80 text-slate-200 hover:text-white hover:bg-slate-700 border border-slate-700/80 whitespace-nowrap text-center">
+              ❄️ 미출현
+            </button>
+            <button type="button" data-strategy="pure"
+              class="strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-bold transition-all bg-slate-800/80 text-slate-200 hover:text-white hover:bg-slate-700 border border-slate-700/80 whitespace-nowrap text-center">
+              🎲 순수 랜덤
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Tab Navigation: Filters vs Number Board -->
+        <div class="grid grid-cols-2 gap-2 p-2.5 bg-darkbg/70 border-b border-slate-800" role="tablist" aria-label="세부 옵션 탭">
           <button type="button" class="side-tab-btn py-3 px-3 rounded-xl text-sm sm:text-base font-extrabold bg-gold-500 text-white shadow transition-all whitespace-nowrap"
             data-side-tab="filters" role="tab" aria-selected="true">
             🎛️ 통계 필터
           </button>
           <button type="button" class="side-tab-btn py-3 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap"
             data-side-tab="board" role="tab" aria-selected="false">
-            🔢 고정·제외수
-          </button>
-          <button type="button" class="side-tab-btn py-3 px-3 rounded-xl text-sm sm:text-base font-bold text-slate-200 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap"
-            data-side-tab="history" role="tab" aria-selected="false">
-            📋 기록 (<span id="side-history-badge">0</span>)
+            🔢 고정·제외수 번호판
           </button>
         </div>
 
-        <!-- TAB 1: 6 Statistical Filters (Wide 2-3 column grid, large readable text) -->
+        <!-- TAB 1: 6 Statistical Filters -->
         <div id="side-panel-filters" class="p-4 sm:p-6 flex flex-col gap-4">
           <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-semibold text-slate-300">원하는 통계 조건을 켜고 끄세요</span>
@@ -348,7 +352,7 @@
           </div>
         </div>
 
-        <!-- TAB 2: Fixed & Excluded Number Board (Spacious 9-col PC grid, large buttons) -->
+        <!-- TAB 2: Fixed & Excluded Number Board -->
         <div id="side-panel-board" class="hidden p-4 sm:p-6 flex-col gap-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p id="selector-msg" class="text-sm font-medium text-slate-300">고정수 최대 5개 · 제외수 최대 35개 선택 가능</p>
@@ -383,31 +387,31 @@
 
           <div id="number-grid" class="grid grid-cols-7 sm:grid-cols-9 gap-2"></div>
         </div>
+      </section>
 
-        <!-- TAB 3: History & Favorites -->
-        <div id="side-panel-history" class="hidden flex-col">
-          <div class="p-4 border-b border-slate-800 flex justify-between items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-darkbg p-1.5 rounded-xl border border-slate-700/80">
-              <button type="button" id="tab-history-all"
-                class="px-4 py-2 rounded-lg text-sm font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap">
-                전체 (<span id="history-count">0</span>)
-              </button>
-              <button type="button" id="tab-history-fav"
-                class="px-4 py-2 rounded-lg text-sm font-bold text-slate-200 hover:text-white transition-all whitespace-nowrap">
-                ⭐ 보관함 (<span id="fav-count">0</span>)
-              </button>
-            </div>
-            <button type="button" id="clear-history"
-              class="p-2.5 rounded-xl hover:bg-slate-700 text-slate-300 hover:text-red-400 transition-colors shrink-0"
-              title="일반 기록 삭제">
-              <span class="material-symbols-outlined text-xl">delete</span>
+      <!-- 4. ZONE 3: STANDALONE HISTORY & FAVORITES CARD -->
+      <section class="w-full max-w-4xl mx-auto z-10 bg-panel rounded-[1.75rem] border border-slate-700/50 shadow-lg flex flex-col overflow-hidden">
+        <div class="p-4 sm:px-6 border-b border-slate-800 flex justify-between items-center gap-2 bg-slate-900/35">
+          <div class="flex items-center gap-1.5 bg-darkbg p-1.5 rounded-xl border border-slate-700/80">
+            <button type="button" id="tab-history-all"
+              class="px-4 py-2 rounded-lg text-sm font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap">
+              추출 기록 (<span id="history-count">0</span>)
+            </button>
+            <button type="button" id="tab-history-fav"
+              class="px-4 py-2 rounded-lg text-sm font-bold text-slate-200 hover:text-white transition-all whitespace-nowrap">
+              ⭐ 보관함 (<span id="fav-count">0</span>)
             </button>
           </div>
-          <div id="history-list" class="overflow-y-auto p-4 space-y-2.5 custom-scrollbar max-h-[420px]">
-            <div class="flex flex-col items-center justify-center text-slate-400 gap-2 opacity-70 py-10">
-              <span class="material-symbols-outlined text-4xl">inbox</span>
-              <span class="text-sm">저장된 기록이 없습니다</span>
-            </div>
+          <button type="button" id="clear-history"
+            class="p-2.5 rounded-xl hover:bg-slate-700 text-slate-300 hover:text-red-400 transition-colors shrink-0"
+            title="일반 기록 삭제">
+            <span class="material-symbols-outlined text-xl">delete</span>
+          </button>
+        </div>
+        <div id="history-list" class="overflow-y-auto p-4 sm:p-5 space-y-2.5 custom-scrollbar max-h-[380px]">
+          <div class="flex flex-col items-center justify-center text-slate-400 gap-2 opacity-70 py-10">
+            <span class="material-symbols-outlined text-4xl">inbox</span>
+            <span class="text-sm">저장된 기록이 없습니다</span>
           </div>
         </div>
       </section>
@@ -488,7 +492,7 @@
 
   <!-- Glass Drum Machine & Main Logic -->
   <script src="drum.js?v=3"></script>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 
 </html>

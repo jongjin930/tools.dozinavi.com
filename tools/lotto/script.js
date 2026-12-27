@@ -672,22 +672,22 @@ function initApp() {
   function setBrushMode(mode) {
     state.brushMode = mode;
     if (mode === 'include') {
-      els.brushInclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
-      els.brushExclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushInclude.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-extrabold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushExclude.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-extrabold transition-all text-slate-200 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
     } else {
-      els.brushExclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
-      els.brushInclude.className = 'flex-1 sm:flex-initial px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushExclude.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-extrabold transition-all bg-rose-500/20 text-rose-400 border border-rose-500/50 flex items-center justify-center gap-1.5 whitespace-nowrap';
+      els.brushInclude.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-extrabold transition-all text-slate-200 hover:text-white flex items-center justify-center gap-1.5 whitespace-nowrap';
     }
   }
 
   function setStrategy(strat) {
     state.strategy = strat;
-    const btns = els.strategyTabs.querySelectorAll('button');
+    const btns = els.strategyTabs.querySelectorAll('.strategy-btn');
     btns.forEach(b => {
       if (b.dataset.strategy === strat) {
-        b.className = 'strategy-btn px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-gold-500 text-white shadow whitespace-nowrap text-center';
+        b.className = 'strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-extrabold transition-all bg-gold-500 text-white shadow whitespace-nowrap text-center';
       } else {
-        b.className = 'strategy-btn px-3 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-bold transition-all text-slate-300 hover:text-white whitespace-nowrap text-center';
+        b.className = 'strategy-btn px-4 py-3 rounded-xl text-sm sm:text-[15px] font-bold transition-all bg-slate-800/80 text-slate-200 hover:text-white hover:bg-slate-700 border border-slate-700/80 whitespace-nowrap text-center';
       }
     });
 
@@ -714,12 +714,12 @@ function initApp() {
 
   function setGameCount(count) {
     state.gameCount = count;
-    const btns = els.countTabs.querySelectorAll('button');
+    const btns = els.countTabs.querySelectorAll('.count-btn');
     btns.forEach(b => {
       if (parseInt(b.dataset.count, 10) === count) {
-        b.className = 'count-btn px-3.5 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-extrabold transition-all bg-slate-700 text-white shadow whitespace-nowrap text-center';
+        b.className = 'count-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold transition-all bg-slate-700 text-white shadow whitespace-nowrap text-center';
       } else {
-        b.className = 'count-btn px-3.5 py-2.5 sm:py-1.5 rounded-lg text-[13px] sm:text-xs font-bold transition-all text-slate-300 hover:text-white whitespace-nowrap text-center';
+        b.className = 'count-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-sm sm:text-[15px] font-bold transition-all text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap text-center';
       }
     });
     if (els.generateBtnText) {
@@ -1382,16 +1382,16 @@ function initApp() {
   if (els.tabHistoryAll) {
     els.tabHistoryAll.addEventListener('click', () => {
       state.historyTab = 'all';
-      els.tabHistoryAll.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap text-center';
-      els.tabHistoryFav.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1 whitespace-nowrap';
+      els.tabHistoryAll.className = 'px-4 py-2 rounded-lg text-sm font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap text-center';
+      els.tabHistoryFav.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-200 hover:text-white transition-all whitespace-nowrap';
       renderHistory();
     });
   }
   if (els.tabHistoryFav) {
     els.tabHistoryFav.addEventListener('click', () => {
       state.historyTab = 'fav';
-      els.tabHistoryFav.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gold-500 text-white transition-all flex items-center justify-center gap-1 whitespace-nowrap';
-      els.tabHistoryAll.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all whitespace-nowrap text-center';
+      els.tabHistoryFav.className = 'px-4 py-2 rounded-lg text-sm font-extrabold bg-gold-500 text-white transition-all whitespace-nowrap';
+      els.tabHistoryAll.className = 'px-4 py-2 rounded-lg text-sm font-bold text-slate-200 hover:text-white transition-all whitespace-nowrap text-center';
       renderHistory();
     });
   }
